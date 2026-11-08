@@ -1,0 +1,26 @@
+name: FundusShift private repository guard
+on:
+  push:
+    branches: [codex/fundusshift-expansion-20261108]
+    paths: [.github/workflows/fundusshift-private.yml, scripts/hf_private_guard.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-private:
+    runs-on: ubuntu-latest
+    environment: FundusShift
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify private visibility and record legacy revision
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/hf_private_guard.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-visibility-verification
+          path: work/hf_private_status.json
+          retention-days: 7
