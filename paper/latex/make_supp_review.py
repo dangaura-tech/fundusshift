@@ -81,3 +81,23 @@ for k in LAB:
     txt += " & ".join([LAB[k]] + [fx(a[c]) for c in s.columns] + [hi]) + "\\\\\n"
 (OUT / "s9_rotft.tex").write_text(txt + "\\bottomrule\n")
 print("[ok] s9_rotft", len(ks), "rotations")
+
+# per-source reliability and label-protocol sensitivity over the 50 rotations (experiments/sourcewise.py)
+s = pd.concat([pd.read_csv(x) for x in glob.glob("results/sourcewise/sources_w*.csv")])
+NM = {"afio_composite": "AFIO", "bangladesh_eye": "Bangladesh Eye", "ddr": "DDR", "deepdrid": "DeepDRiD", "fives": "FIVES", "grape": "GRAPE", "hrf": "HRF",
+      "hygd": "HYGD", "idrid": "IDRiD", "jichi": "Jichi", "palm": "PALM", "papila": "PAPILA", "paraguay_dr": "Paraguay", "sustech_sysu": "SUSTech-SYSU"}
+a = s.groupby("source").agg(n=("split", "size"), **{c: (c, "mean") for c in ["bacc", "ece_raw", "ece_ts", "ece_oracle", "brier_ts", "cov80", "risk80", "lac90"]})
+txt = ""
+for k, row in a.sort_values("bacc").iterrows():
+    txt += " & ".join([NM[k], str(int(row.n))] + [fx(row[c]) for c in a.columns[1:]]) + "\\\\\n"
+(OUT / "s11_src.tex").write_text(txt + "\\bottomrule\n")
+v = pd.concat([pd.read_csv(x) for x in glob.glob("results/sourcewise/variants_w*.csv")])
+pv = v.pivot_table(index="split", columns="variant", values="test_bacc")
+m = v.groupby("variant").mean(numeric_only=True)
+LB = {"lotus": "As published", "no_unreported_G": "No Bangladesh Eye G", "strict_normal": "No DR-only normals"}
+txt = ""
+for k, n in LB.items():
+    hi = "--" if k == "lotus" else f"{int((pv['lotus'] > pv[k]).sum())}/{len(pv)}"
+    txt += " & ".join([n, f"{m.loc[k, 'n_dropped']:.0f}"] + [fx(m.loc[k, c]) for c in ["test_bacc", "bacc_scope", "bacc_fullscope", "recall_G", "ece_ts", "risk_test", "lac_test"]] + [hi]) + "\\\\\n"
+(OUT / "s11_label.tex").write_text(txt + "\\bottomrule\n")
+print("[ok] s11_src, s11_label")

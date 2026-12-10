@@ -786,7 +786,7 @@ Configuration & Dev & Test bAcc & Eq-src & Recall G & NLL (TS) & Ch\'ak\d{s}u\\
 
 \subsection{Follow-up: clean selection, input versus recipe, prior correction, screening}\label{s:followup}
 All on the 50 rotations (\texttt{experiments/extra\_runs.py}, \texttt{results/extra}).
-\begin{table}[h]\caption{Follow-up results, means over rotations. Nested: arm chosen per rotation by leave-one-source-out on development only (LOTUS 29, initial design 8, single head + text 7, other 6). EM: label-free prior correction per test source.}\label{tab:followup}\centering\scriptsize
+\begin{table}[h]\caption{Follow-up results, means over rotations. Nested: arm chosen per rotation by leave-one-source-out on development only (LOTUS 29, initial design 8, single head + text 7, other 6). Three-seed means; with seed 0, as in Table~5 of the paper, nested selection gives 0.779 and the probe fused with text 0.777. EM: label-free prior correction per test source.}\label{tab:followup}\centering\scriptsize
 \begin{tabular}{lcccc}\toprule
 Model & bAcc & ECE (TS) & bAcc after EM & ECE after EM\\\midrule
 Nested selection (no held-out data) & 0.780 & 0.035 & -- & --\\
@@ -851,6 +851,27 @@ $^*$From \texttt{experiments/review\_baselines.py}: the linear probe of the rota
 \reading{DR transfers in ranking and calibration but not in decisions: normals are over-called, as glaucoma (14\% of all images predicted G) or DR, and coverage and LAC promises fail as at the test sources. The plain probe ranks DR as well as LOTUS but is worse calibrated; fused with text it matches LOTUS on Messidor-2.}
 
 \textbf{Label-free site standardization (negative).} Rules written before the run (\texttt{docs/protocol\_site\_adapt.md}; \texttt{experiments/site\_adapt.py}): token features of each site standardized with that site's own mean and std, from its images and no labels (the frozen-feature analogue of AdaBN), either at unseen sites only (heads unchanged) or at every source (heads refit). Adoption required higher mean bAcc than LOTUS on at least 30 of 50 rotations. Over the 50 rotations (seed 0), bAcc fell from 0.788 to 0.685 (unseen sites only) and 0.692 (every source), lower on all 50; recall G fell from 0.708 to 0.394 and 0.442; ECE after TS was 0.055 and 0.034 (LOTUS 0.034). Neither variant is adopted. On the external cohorts (exploratory; seen before the idea) it raised Messidor-2 bAcc to 0.737 and 0.718 at unchanged AUROC (0.82), a shift of the decision bias rather than of the ranking, and left G1020 at chance (AUROC 0.50). A site's own mean carries its class mix, so standardizing it away removes disease signal, as the between-site projection did.
+
+\section{Per-Source Reliability and Label Protocols}\label{s:srcrel}
+From \texttt{experiments/sourcewise.py}, CPU only: LOTUS is refit on each of the 50 rotations (seed 0; the refit reproduces the stored test bAcc of Table~5 of the paper exactly), and every held-out source is scored on its own. Rotations are related partitions of one pool of fourteen sources, not independent replications, so the tables below describe sensitivity to which sources are held out. Over three seeds, LOTUS rotation bAcc had median 0.795 (IQR 0.764--0.822, range 0.711--0.860, s.d.\ 0.039); its paired gain over the linear probe (seed 0) had median +0.037 (IQR +0.011 to +0.079, range $-0.061$ to +0.165).
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\caption{LOTUS per held-out source, means over the rotations in which the source is on the test side ($n$). ECE before TS, after TS on Cal-A, and after an oracle TS fitted on the source's own test labels (diagnostic, not deployable). Cov./Risk: at the Cal-B threshold for 80\% coverage. LAC: coverage at nominal 0.90. GRAPE and HYGD hold glaucoma only, so their bAcc is recall G.}\label{tab:srcrel}
+\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+Source & $n$ & bAcc & ECE raw & ECE TS & ECE oracle & Brier & Cov. & Risk & LAC\\\midrule
+\G{s11_src.tex}
+\end{tabular}\end{table}
+\reading{Pooled promises hide per-site failures. Mean coverage at the 80\% target ranged from 0.43 (PAPILA) to 0.87 (IDRiD) and fell short at ten of fourteen sources, and risk at that threshold ranged from 0.02 (SUSTech-SYSU) to 0.48 (AFIO); LAC coverage ranged from 0.55 to 0.96. TS on Cal-A improved ECE at eleven of fourteen sources but made AFIO, HRF and IDRiD worse (AFIO 0.160 to 0.307). An oracle TS on each source's own labels lowered ECE everywhere (0.013--0.185), so part of the miscalibration is a site-specific temperature that development data cannot supply, and the rest (AFIO, HRF, PALM above 0.09 even with the oracle) is error in the ranking itself. Pooled coverage or risk results are therefore no evidence of safety at an individual new site.}
+
+\textbf{Label-protocol sensitivity.} Two stricter protocols, chosen from the label audit (S1) before the run, change only the development side: dropping every normal image from a source that graded DR only (\texttt{normal\_scope = dr\_only}: DDR, DeepDRiD, IDRiD, Jichi, SUSTech-SYSU, Paraguay when on the development side), and dropping the glaucoma images of Bangladesh Eye, whose glaucoma standard is unreported. Each is scored as usual, with scope-aware bAcc (a DR-only normal predicted G is not counted wrong) and on full-scope test sources only.
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{LOTUS under three label protocols over the 50 rotations (seed 0). Dropped: development images removed, mean per rotation. Scope: scope-aware bAcc. Full: bAcc on test sources whose normals were graded for both diseases. Last column: rotations where the published protocol has higher bAcc.}\label{tab:labelprot}
+\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+Protocol & Dropped & bAcc & Scope & Full & Rec.\,G & ECE & Risk & LAC & Higher\\\midrule
+\G{s11_label.tex}
+\end{tabular}\end{table}
+\reading{Strict protocols lower accuracy rather than raise it. Removing DR-only normals (7,553 images per rotation) cut bAcc by 0.031 (lower on 43 of 50) and roughly doubled ECE while raising recall G, because N loses most of its examples. Removing Bangladesh Eye glaucoma cut bAcc by 0.015 on average over the 28 rotations where it is on the development side (lower on 18) and cut recall G. Scope-aware scoring adds 0.022--0.044 to every protocol, so some measured error is label scope, not visual shift; the ranking of protocols is unchanged. The harmonized labels are thus not inflating the headline result, but bAcc on full-scope sources (0.753) is the stricter reading of LOTUS's accuracy.}
 
 \section{Reproducibility}\label{s:repro}
 \sloppy

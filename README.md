@@ -9,22 +9,23 @@ Code, results and supplementary material for:
 
 **FundusShift** is a source-held-out benchmark of normal (N), diabetic retinopathy (D) and glaucoma (G) colour fundus photographs from fifteen public collections. It evaluates the accuracy and reliability (calibration, selective prediction, conformal sets) of 818 fine-tuned, frozen, prompt-based and domain-generalization configurations and four multimodal LLMs under one protocol, with 50 random source rotations.
 
-**LOTUS** is the low-capacity baseline of the paper: on a frozen MedSigLIP encoder, a bag of regularized linear heads on mean patch tokens, each trained without one development source, fused with zero-shot text scores (about 8,000 trained parameters). Over the 50 rotations it reaches a balanced accuracy of 0.789 against 0.746 for the strongest probe, with an expected calibration error of 0.034 against 0.084. Its ablations show that class-balanced short training and text fusion carry the gain, not the bag. The *initial design* (LOTUS plus a between-site projection) is reported alongside it.
+**LOTUS** is the low-capacity reference method of the paper (not a new architecture): on a frozen MedSigLIP encoder, a bag of regularized linear heads on mean patch tokens, each trained without one development source, fused with zero-shot text scores (about 8,000 trained parameters). Chosen without held-out data, it reaches a balanced accuracy of 0.780 over the 50 rotations (0.789 for the test-informed configuration) against 0.746 for the strongest probe and 0.777 for the probe fused with the same text, with an expected calibration error of 0.035 against 0.084 and 0.043. Its ablations show that class-balanced short training and text fusion carry the gain, not the bag. The *initial design* (LOTUS plus a between-site projection) is reported alongside it.
 
 **Paper (PDF, 15 pages):** [view online](https://github.com/dangaura-tech/fundusshift/blob/main/paper/main.pdf) · [download](https://github.com/dangaura-tech/fundusshift/raw/main/paper/main.pdf)
 
-**Supplementary material (PDF, 40 pages):** [view online](https://github.com/dangaura-tech/fundusshift/blob/main/paper/supplementary.pdf) · [download](https://github.com/dangaura-tech/fundusshift/raw/main/paper/supplementary.pdf)
+**Supplementary material (PDF, 42 pages):** [view online](https://github.com/dangaura-tech/fundusshift/blob/main/paper/supplementary.pdf) · [download](https://github.com/dangaura-tech/fundusshift/raw/main/paper/supplementary.pdf)
 
 ## Main results
 
-- Over 50 random source rotations (three seeds), LOTUS reached balanced accuracy 0.789 against 0.746 for the strongest probe (higher on 43 of 50) and ECE 0.034 against 0.084 (lower on 47 of 50).
-- Choosing the configuration in each rotation from development data only (leave-one-source-out) still gave 0.780 against 0.746 (39 of 50) and ECE 0.035 (47 of 50).
+- Choosing the configuration in each rotation from development data only (leave-one-source-out; the selection-free estimate) gave balanced accuracy 0.780 against 0.746 for the strongest probe (higher on 39 of 50) and ECE 0.035 against 0.084 (lower on 47 of 50); against the probe fused with the same text it is level in accuracy (+0.003) and better calibrated (0.035 against 0.043).
+- LOTUS itself, an exploratory configuration chosen with held-out results, reached 0.789 over 50 rotations (three seeds; higher than the probe on 43 of 50) and ECE 0.034.
 - Validation barely ranks fine-tuned models at unseen sources (Spearman 0.05); development-tuned risk, conformal and specificity targets break at new sources; glaucoma is the weakest class.
 - Leave-one-source-out thresholds kept a 10% risk target on 42 of 50 rotations instead of 19.
 - Fine-tuned ConvNeXt-T (CE, Group DRO), retrained on ten rotations, trailed LOTUS on all ten (bAcc 0.663 and 0.652 against 0.781; ECE 0.136 and 0.113 against 0.038).
 - The linear probe fused with the same text scores comes within 0.012 of LOTUS; the bag adds no more than seed averaging; class-balanced resampling is the key recipe component.
 - External cohort Messidor-2 (France, DR; protocol fixed before scoring): DR vs normal AUROC 0.823 (referable DR 0.948), ECE 0.058. G1020 (Germany, glaucoma) was not learnable from the features even within the cohort, so it cannot test glaucoma transfer.
 - Label-free per-site feature standardization lowered bAcc on all 50 rotations (negative result).
+- Per held-out source, LOTUS bAcc ranged from 0.563 (AFIO) to 0.932 (SUSTech-SYSU), and the pooled 80% coverage target fell short at ten of fourteen sources; stricter label protocols lowered bAcc (0.788 to 0.757; Suppl. S11).
 
 ## Repository layout
 
@@ -114,6 +115,7 @@ python -m experiments.site_adapt rotation|external|summary --root $ROOT        #
 python -m experiments.review_baselines rotation|external|summary --root $ROOT  # probe + text, seed bag
 python -m experiments.recipe_ablation --root $ROOT [--summary]                 # head recipe components
 python -m experiments.rot_finetune --root $ROOT --k K --method ce|groupdro     # scripts/rot_finetune.sbatch
+python -m experiments.sourcewise --root $ROOT --worker W --workers N [--summary]  # per-source reliability, label protocols (CPU)
 ```
 `$ROOT` holds `data/`, `runs/` and `results/` as on the cluster.
 
@@ -144,6 +146,7 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 | External cohort (Sec. 6.6; Suppl. S10) | `experiments/external.py`, `experiments/external_learnability.py` | `results/external/` |
 | Site standardization (Suppl. S10) | `experiments/site_adapt.py` | `results/site_adapt/` |
 | Probe + text, seed bag, recipe ablation, fine-tuning over rotations (Sec. 6.2; Suppl. S9) | `experiments/review_baselines.py`, `experiments/recipe_ablation.py`, `experiments/rot_finetune.py` | `results/review_baselines/`, `results/recipe_ablation/`, `results/rot_finetune/` |
+| Per-source reliability and label protocols (Secs. 6.1, 6.5, 7; Suppl. S11) | `experiments/sourcewise.py` | `results/sourcewise/` |
 
 ## Licence
 

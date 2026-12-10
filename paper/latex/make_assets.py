@@ -225,18 +225,31 @@ fig.savefig(FIG / "val_test.pdf", bbox_inches="tight")
 rot = pd.read_csv("results/supplement/rotation.csv")
 rot = rot[rot.split > 0]
 lr = pd.read_csv("results/lotus/rotation_lotus.csv").sort_values("split")
-series = [("LOTUS", lr), ("MedSigLIP LP", rot[(rot.model == "medsiglip") & (rot.kind == "full_class")].sort_values("split")), ("MedSigLIP 16-shot", rot[(rot.model == "medsiglip") & (rot.kind == "16_shot")].sort_values("split")), ("DINOv2 LP", rot[(rot.model == "dinov2_b14") & (rot.kind == "full_class")].sort_values("split")), ("SigLIP2 LP", rot[(rot.model == "siglip2_l16") & (rot.kind == "full_class")].sort_values("split")), ("ConvNeXt LP", rot[(rot.model == "convnext_t") & (rot.kind == "full_class")].sort_values("split"))]
+import glob as _g
+_o = pd.concat([pd.read_csv(f) for f in _g.glob("results/revision/rotation/w*.csv")])
+_o = _o[(_o.split > 0) & (_o.seed == 0)].set_index(["split", "arm"])
+_n = pd.concat([pd.read_csv(f) for f in _g.glob("results/extra/nested/w*.csv")])
+_ch = _n.groupby(["split", "arm"]).bacc.mean().reset_index().sort_values("bacc").groupby("split").tail(1).set_index("split").arm.sort_index()
+nest = pd.DataFrame([_o.loc[(k, a_)] for k, a_ in _ch.items()]).reset_index(drop=True).assign(split=_ch.index.to_numpy())   # arm chosen on development only
+_b = pd.concat([pd.read_csv(f) for f in _g.glob("results/review_baselines/rotation_w*.csv")])
+lpt = _b[(_b.variant == "lp_text") & (_b.split > 0)].sort_values("split")
+series = [("LOTUS", lr), ("LOTUS, nested selection", nest), ("MedSigLIP LP + text", lpt), ("MedSigLIP LP", rot[(rot.model == "medsiglip") & (rot.kind == "full_class")].sort_values("split")), ("MedSigLIP 16-shot", rot[(rot.model == "medsiglip") & (rot.kind == "16_shot")].sort_values("split")), ("DINOv2 LP", rot[(rot.model == "dinov2_b14") & (rot.kind == "full_class")].sort_values("split"))]   # SigLIP2 and ConvNeXt probes (+0.157, +0.195 behind LOTUS, 50/50) are in Suppl. S6
+COLS = ["test_bacc", "test_bacc_source_equal", "recall_N", "recall_D", "recall_G", "ece_ts", "risk_test", "lac_test"]
+means = {n: {c: round(q[c].mean(), 3) for c in COLS} for n, q in series}
+best = {c: (min if c in ("ece_ts", "risk_test") else max)(m_[c] for m_ in means.values()) for c in ["test_bacc", "test_bacc_source_equal", "ece_ts", "risk_test"]}   # bold: best per column (recalls trade off; LAC targets 0.90)
 txt = ""
 for n, q in series:
-    bold = n == "LOTUS"
-    w = lambda s: f"\\textbf{{{s}}}" if bold else s
-    if bold:
+    assert len(q) == 50 and (q.split.to_numpy() == lr.split.to_numpy()).all(), n
+    if n == "LOTUS":
         dtxt = "-- & -- & -- & --"
     else:
         dd = lr.test_bacc.to_numpy() - q.test_bacc.to_numpy()
         de = lr.ece_ts.to_numpy() - q.ece_ts.to_numpy()
         dtxt = f"{dd.mean():+.3f} & {(dd > 0).sum()}/50 & {de.mean():+.3f} & {(de < 0).sum()}/50"
-    txt += w(n) + " & " + " & ".join(f3(q[c].mean()) for c in ["test_bacc", "test_bacc_source_equal", "recall_N", "recall_D", "recall_G", "ece_ts", "risk_test", "lac_test"]) + " & " + dtxt + " \\\\\n"
+    cell = lambda c: f"\\textbf{{{f3(q[c].mean())}}}" if best.get(c) == means[n][c] else f3(q[c].mean())
+    txt += n + " & " + " & ".join(cell(c) for c in COLS) + " & " + dtxt + " \\\\\n"
+    if n == "MedSigLIP LP + text":
+        txt += "\\midrule\n"
 write("tab_rotation.tex", txt)
 print(txt)
 # figure: rotation strip + reliability promises
