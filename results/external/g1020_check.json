@@ -1,0 +1,23 @@
+{
+ "n": 1020,
+ "pos": 296,
+ "observed": 0.45739510228460495,
+ "observed_sd": 0.016196061610379044,
+ "null_mean": 0.4984951750783933,
+ "null_sd": 0.025553882206274477,
+ "null_q025": 0.45306795486785134,
+ "frac_null_below_observed": 0.055,
+ "knn15": 0.5288006756756757,
+ "label_map_agreement": "1020/1020",
+ "pairs_cos0.8": 3156,
+ "pairs_cos0.8_discordant": 0.4230038022813688,
+ "groups_cos0.8": 584,
+ "grouped_cv_cos0.8": 0.46431704494549797,
+ "pairs_cos0.9": 700,
+ "pairs_cos0.9_discordant": 0.42714285714285716,
+ "groups_cos0.9": 916,
+ "grouped_cv_cos0.9": 0.4844659922353292,
+ "nn_label_agreement": 0.5901960784313726,
+ "nn_agreement_expected": 0.5880353710111494,
+ "nn_cos_median": 0.7928193807601929
+}

@@ -150,7 +150,8 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 | Review response: institution-tied rotations, full-scope protocol (Suppl. S13) | `experiments/institution.py`, `experiments/institution_summary.py` | `results/institution/` |
 | Acquisition and framing shortcut audit, published split without FIVES (Suppl. S13) | `experiments/framing_audit.py` | `results/framing/` |
 | External glaucoma cohorts ORIGA, Drishti-GS1, LAG (Sec. 6.6; protocol `docs/protocol_external_glaucoma.md`) | `experiments/external_glaucoma.py` | `results/external_glaucoma/` |
-| More glaucoma sources in development (LAG, ORIGA); DG objectives on frozen MedSigLIP (Suppl. S13) | `experiments/review3.py`, `experiments/institution_summary.py review3` | `results/review3/` |
+| More glaucoma sources in development (LAG, ORIGA); DG objectives on frozen MedSigLIP; one glaucoma source removed with the test side fixed (Suppl. S13) | `experiments/review3.py aug|dg|drop`, `experiments/institution_summary.py review3` | `results/review3/` |
+| G1020 label checks (permutation null, label agreement, pseudo-patient grouping; Suppl. S10) | `experiments/g1020_check.py` | `results/external/g1020_check.json` |
 | Per-source, disease-level and scope tables, risk-coverage curves (Suppl. S4, S5) | `experiments/review_tables.py` | `results/lotus/review/` |
 | Development ablation and design search (Suppl. S8) | `experiments/strata_gate*.py`, `experiments/rptoken.py` | `results/strata/` |
 | Label-scope analysis | `experiments/scope.py` | `results/scope/` |

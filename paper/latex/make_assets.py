@@ -233,7 +233,9 @@ _ch = _n.groupby(["split", "arm"]).bacc.mean().reset_index().sort_values("bacc")
 nest = pd.DataFrame([_o.loc[(k, a_)] for k, a_ in _ch.items()]).reset_index(drop=True).assign(split=_ch.index.to_numpy())   # arm chosen on development only
 _b = pd.concat([pd.read_csv(f) for f in _g.glob("results/review_baselines/rotation_w*.csv")])
 lpt = _b[(_b.variant == "lp_text") & (_b.split > 0)].sort_values("split")
-series = [("LOTUS", lr), ("LOTUS, nested selection", nest), ("MedSigLIP LP + text", lpt), ("MedSigLIP LP", rot[(rot.model == "medsiglip") & (rot.kind == "full_class")].sort_values("split")), ("MedSigLIP 16-shot", rot[(rot.model == "medsiglip") & (rot.kind == "16_shot")].sort_values("split")), ("DINOv2 LP", rot[(rot.model == "dinov2_b14") & (rot.kind == "full_class")].sort_values("split"))]   # SigLIP2 and ConvNeXt probes (+0.157, +0.195 behind LOTUS, 50/50) are in Suppl. S6
+_dg = pd.concat([pd.read_csv(f) for f in _g.glob("results/review3/dg_w*.csv")])
+gdro = _dg[(_dg.method == "groupdro") & (_dg.split > 0)].sort_values("split")   # Suppl. S13: Group DRO on frozen MedSigLIP features
+series = [("LOTUS", lr), ("LOTUS, nested selection", nest), ("MedSigLIP LP + text", lpt), ("MedSigLIP Group DRO", gdro), ("MedSigLIP LP", rot[(rot.model == "medsiglip") & (rot.kind == "full_class")].sort_values("split")), ("MedSigLIP 16-shot", rot[(rot.model == "medsiglip") & (rot.kind == "16_shot")].sort_values("split")), ("DINOv2 LP", rot[(rot.model == "dinov2_b14") & (rot.kind == "full_class")].sort_values("split"))]   # SigLIP2 and ConvNeXt probes (+0.157, +0.195 behind LOTUS, 50/50) are in Suppl. S6
 COLS = ["test_bacc", "test_bacc_source_equal", "recall_G", "ece_ts", "risk_test", "lac_test"]
 means = {n: {c: round(q[c].mean(), 3) for c in COLS} for n, q in series}
 best = {c: (min if c in ("ece_ts", "risk_test") else max)(m_[c] for m_ in means.values()) for c in ["test_bacc", "test_bacc_source_equal", "ece_ts", "risk_test"]}   # bold: best per column (recalls trade off; LAC targets 0.90)
@@ -341,6 +343,8 @@ for r in sorted(reps.itertuples(), key=lambda r: -row(v[(v.setting == r.setting)
     q = v[(v.setting == r.setting) & (v.model == r.model) & (v.config == r.config) & ~v.setting.str.endswith("+ens")]
     c1 = f"~\\cite{{{CITE[r.setting]}}}" if CITE[r.setting] else ""
     txt += f"{LABEL[r.setting]}{c1}, {MODEL.get(r.model, r.model)}~\\cite{{{ENC[r.model]}}} & " + cols2(q) + " \\\\\n"
+_dgp = _dg[(_dg.method == "groupdro") & (_dg.split == 0)]
+txt += "\\midrule\nGroup DRO~\\cite{groupdro}, MedSigLIP MLP$^\\ddagger$ & " + " & ".join(f3(_dgp[c].mean()) for c in ["val_bacc", "test_bacc", "test_bacc_source_equal", "test_auroc", "recall_N", "recall_D", "recall_G", "ece_raw", "ece_ts", "nll_ts", "chaksu_bacc", "chaksu_recall_G"]) + " \\\\\n"
 q = v[(v.setting == "16-shot-probe") & (v.model == "flair") & (v.config == "none/mbls")]
 txt += "\\midrule\n16-shot probe, FLAIR~\\cite{flair}$^\\dagger$ & " + cols2(q) + " \\\\\n"
 write("tab_main.tex", txt)

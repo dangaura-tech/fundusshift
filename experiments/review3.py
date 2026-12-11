@@ -5,6 +5,9 @@ aug  More glaucoma sites on the development side. LAG, and LAG + ORIGA (N and G,
      random 90/10 train/validation, never calibration or test. LOTUS is retrained; scored on the benchmark test, Chakshu,
      and the external cohorts not added (Drishti-GS1 always, ORIGA when not added). Question: does the glaucoma gap close
      with more glaucoma sources, as the paper argues?
+drop Within-rotation check of site support (added after the second review): in every rotation with at least three
+     glaucoma sources on the development side, the glaucoma images of one of them are removed from train/validation in
+     turn and LOTUS is retrained (seed k); the test side is unchanged, unlike the between-rotation grouping of Fig. 3b.
 dg   Domain generalization on the same frozen encoder. ERM, Group DRO (groups = development sources) and CORAL (hidden
      covariance alignment across sources) on a one-hidden-layer MLP over frozen MedSigLIP image embeddings, class-balanced,
      epoch by validation bAcc; 50 rotations (seed k) and the published split (3 seeds). Question: is "no cheap fix" an
@@ -88,6 +91,33 @@ def aug(a):
                              **evaluate(z, y, src, sp, sub, te, ch, test), **full_scope(z, y, src, te, scope), **ext_auroc(z, y, src, held)))
         pd.DataFrame(rows).to_csv(f, index=False)
         print("aug", k, seed, [round(r["test_bacc"], 3) for r in rows[-3:]], [round(r["recall_G"], 3) for r in rows[-3:]], flush=True)
+
+
+def drop(a):
+    t, M, E, Tb = load(a.root)
+    y, src, scope = t.y.to_numpy(), t.source.to_numpy(), t.normal_scope.to_numpy()
+    ch = t.split.to_numpy() == "test_ood"
+    f = Path(a.out) / f"drop_w{a.worker}.csv"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    rows, done = resume(f, ["split", "seed"])
+    for i, (k, test, seed) in enumerate(tasks(t)):
+        if k == 0 or i % a.workers != a.worker or (k, seed) in done:
+            continue
+        sp, sub, te = assign(t, k, test, k)
+        dev = np.isin(sp, ["train", "validation"])
+        gs = sorted(set(src[dev & (y == 2)]))
+        if len(gs) < 3:
+            continue
+        for g in ["none"] + gs:
+            tr, va = sp == "train", sp == "validation"
+            if g != "none":
+                rm = (src == g) & (y == 2)
+                tr, va = tr & ~rm, va & ~rm
+            Z, _ = arms(M, E, Tb, y, src, tr, va, seed, ["L0"])
+            rows.append(dict(split=k, seed=seed, dropped=g, n_glauc_sources=len(gs) - (g != "none"), test_sources="|".join(test),
+                             **evaluate(Z["L0"], y, src, sp, sub, te, ch, test)))
+        pd.DataFrame(rows).to_csv(f, index=False)
+        print("drop", k, len(gs), [round(r["recall_G"], 3) for r in rows[-len(gs) - 1:]], flush=True)
 
 
 class MLP(torch.nn.Module):
@@ -177,14 +207,14 @@ def dg(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["aug", "dg"])
+    ap.add_argument("cmd", choices=["aug", "dg", "drop"])
     ap.add_argument("--root", required=True)
     ap.add_argument("--ext", default="results/external_glaucoma")
     ap.add_argument("--out", required=True)
     ap.add_argument("--worker", type=int, default=0)
     ap.add_argument("--workers", type=int, default=1)
     a = ap.parse_args(argv)
-    {"aug": aug, "dg": dg}[a.cmd](a)
+    {"aug": aug, "dg": dg, "drop": drop}[a.cmd](a)
 
 
 if __name__ == "__main__":

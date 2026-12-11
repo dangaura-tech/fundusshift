@@ -91,7 +91,7 @@ def external(a):
                 m = src == s
                 ym, Pm = y[m], P[m]
                 row.update({f"{s}_bacc": balanced_accuracy_score(ym, Pm.argmax(1)), f"{s}_recall_pos": float((Pm.argmax(1)[ym == pos] == pos).mean()),
-                            f"{s}_pred_G": float((Pm.argmax(1) == 2).mean()), f"{s}_auroc": float(roc_auc_score(ym == pos, 1 - Pm[:, 0])), f"{s}_ece": ece(Pm, ym)[0]})
+                            f"{s}_pred_G": float((Pm.argmax(1) == 2).mean()), f"{s}_auroc": float(roc_auc_score(ym == pos, 1 - Pm[:, 0])), f"{s}_auroc_pos_score": float(roc_auc_score(ym == pos, Pm[:, pos])), f"{s}_ece": ece(Pm, ym)[0]})
                 if s == "messidor2":
                     row["messidor2_auroc_referable"] = float(roc_auc_score(e.grade.to_numpy()[m[len(t):]] >= 2, 1 - Pm[:, 0]))
             rows.append(row)
