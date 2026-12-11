@@ -84,7 +84,7 @@ sources:
 - id: grape
   name: GRAPE (glaucoma follow-up colour fundus photographs)
   region: East Asia
-  family: WENZHOU_CHINA
+  family: WENZHOU_CHINA   # mislabelled: collected at the Second Affiliated Hospital of Zhejiang University, like FIVES (README, known issue); kept for split reproducibility
   country: China
   device: Topcon TRC-NW8, Canon CR-2
   licence: CC0 1.0

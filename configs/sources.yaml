@@ -408,7 +408,7 @@ sources:
 - id: grape
   name: GRAPE (glaucoma progression, follow-up visits)
   family: GRAPE_CHINA
-  country: China (Eye Hospital of Wenzhou Medical Univ.)
+  country: China (Eye Center, Second Affiliated Hospital of Zhejiang University; same institution as FIVES)
   device: Topcon TRC-NW8, Canon CR-2
   n_approx: 1115
   access: figshare

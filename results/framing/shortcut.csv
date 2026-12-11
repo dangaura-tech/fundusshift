@@ -1,0 +1,25 @@
+source,features,n,classes,bacc,chance
+afio_composite,disc position,129,NDG,0.4561787024473592,0.3333333333333333
+afio_composite,all acquisition,129,NDG,0.388989396452083,0.3333333333333333
+bangladesh_eye,disc position,3502,NDG,0.3641578225505193,0.3333333333333333
+bangladesh_eye,all acquisition,3502,NDG,0.5776246888130862,0.3333333333333333
+chaksu,disc position,1343,NG,0.536646744259201,0.5
+chaksu,all acquisition,1343,NG,0.5674740484429066,0.5
+ddr,disc position,12520,ND,0.5107823717083795,0.5
+ddr,all acquisition,12520,ND,0.670409562214554,0.5
+deepdrid,disc position,2000,ND,0.542300857139403,0.5
+deepdrid,all acquisition,2000,ND,0.8068464362424491,0.5
+fives,disc position,586,NDG,0.36701208981001726,0.3333333333333333
+fives,all acquisition,586,NDG,0.8363730569948187,0.3333333333333333
+hrf,disc position,45,NDG,0.26666666666666666,0.3333333333333333
+hrf,all acquisition,45,NDG,0.4444444444444445,0.3333333333333333
+idrid,disc position,514,ND,0.5155222695818737,0.5
+idrid,all acquisition,514,ND,0.6779323197984435,0.5
+jichi,disc position,9415,ND,0.5589116056699457,0.5
+jichi,all acquisition,9415,ND,0.6298551709741146,0.5
+papila,disc position,420,NG,0.5089572330951642,0.5
+papila,all acquisition,420,NG,0.5527078802940872,0.5
+paraguay_dr,disc position,1431,ND,0.6120156129123004,0.5
+paraguay_dr,all acquisition,1431,ND,0.7431312563002556,0.5
+sustech_sysu,disc position,1219,ND,0.5669194777752622,0.5
+sustech_sysu,all acquisition,1219,ND,0.813191996291385,0.5

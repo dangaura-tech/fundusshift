@@ -29,6 +29,8 @@ Code, results and supplementary material for:
 - Label-free per-site feature standardization lowered bAcc on all 50 rotations (negative result).
 - Per held-out source, LOTUS bAcc ranged from 0.563 (AFIO) to 0.932 (SUSTech-SYSU), and the pooled 80% coverage target fell short at ten of fourteen sources; stricter label protocols lowered bAcc (0.788 to 0.757; Suppl. S11).
 
+**Known issue (institution overlap).** FIVES (test) and GRAPE (development) were both collected at the Second Affiliated Hospital of Zhejiang University; the `family` column of `splits_final.csv` labels GRAPE `WENZHOU_CHINA`, which is wrong. Held-out units are therefore collections, one pair of which shares a hospital. Suppl. S13 re-runs the rotations with the two tied to one side and reports the published split without FIVES; conclusions are unchanged.
+
 ## Repository layout
 
 | Path | Content |
@@ -138,13 +140,16 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 
 | Paper item | Script | Saved table |
 |---|---|---|
-| Benchmark results and baseline reliability (Tables 2, 5, 6; Fig. 1) | `experiments/full_eval.py` | `results/full_eval/` |
-| LOTUS on the published split, paired tests (Tables 5, 6) | `experiments/lotus_eval.py` | `results/lotus/` |
+| Benchmark results and baseline reliability (Tables 2, 5; Fig. 1; Suppl. S5) | `experiments/full_eval.py` | `results/full_eval/` |
+| LOTUS on the published split, paired tests (Table 5; Suppl. S5) | `experiments/lotus_eval.py` | `results/lotus/` |
 | Rotations (Table 3, Fig. 2) | `experiments/supplement.py`, `experiments/revision_runs.py`, `experiments/lotus_rotation.py` | `results/supplement/rotation.csv`, `results/lotus/rotation_lotus.csv` |
 | Rotation ablation, seeds, glaucoma-source and region analyses (Table 4, Fig. 3; Suppl. S6) | `experiments/revision_runs.py` | `results/revision/` |
 | Selection without held-out data, input versus recipe, prior correction over rotations, screening thresholds (Sec. 5; Suppl. S6) | `experiments/extra_runs.py` | `results/extra/` |
 | Shift-aware reference (Fig. 5; Suppl. S8) | `experiments/revision_runs.py certify` | `results/revision/certify_no_projection/` |
 | Camera-ready figures: glaucoma site support (Fig. 3), promises on unseen sources (Fig. 5) | `paper/latex/make_figs_camera.py` | `paper/latex/figures/{glaucoma,promises}.pdf` |
+| Review response: institution-tied rotations, full-scope protocol (Suppl. S13) | `experiments/institution.py`, `experiments/institution_summary.py` | `results/institution/` |
+| Acquisition and framing shortcut audit, published split without FIVES (Suppl. S13) | `experiments/framing_audit.py` | `results/framing/` |
+| External glaucoma cohorts ORIGA, Drishti-GS1, LAG (Sec. 6.6; protocol `docs/protocol_external_glaucoma.md`) | `experiments/external_glaucoma.py` | `results/external_glaucoma/` |
 | Per-source, disease-level and scope tables, risk-coverage curves (Suppl. S4, S5) | `experiments/review_tables.py` | `results/lotus/review/` |
 | Development ablation and design search (Suppl. S8) | `experiments/strata_gate*.py`, `experiments/rptoken.py` | `results/strata/` |
 | Label-scope analysis | `experiments/scope.py` | `results/scope/` |
