@@ -1,4 +1,4 @@
-"""Camera-ready figures: glaucoma and site support (Fig. 3), promises on unseen sources (Fig. 5).
+"""Camera-ready figures: per-source heatmap (Fig. 1 right), glaucoma and site support (Fig. 3), operating targets (Fig. 5).
 
 Run from the project root:  python paper/latex/make_figs_camera.py
 Inputs are result CSVs already in the repository; no logits needed.
@@ -119,3 +119,43 @@ fig.savefig(FIG / "promises.pdf", bbox_inches="tight")
 for arm, lab, _ in LAB:
     print(lab, "risk held", int((c[f"{arm}_r10_test_risk"] <= .10).sum()), "cov80", round(c[f"{arm}_c80_test_cov"].mean(), 3),
           "lac", round(c[f"{arm}_lac_test"].mean(), 3), round(c[f"{arm}_lac_chaksu"].mean(), 3))
+
+
+# ---------------- Fig 1 right: per-source bAcc, grouped and sorted ----------------
+from matplotlib.colors import LinearSegmentedColormap
+hv = pd.read_csv("results/figures/heatmap_values.csv")          # written by make_assets.py from the saved runs
+dg = pd.concat([pd.read_csv(f) for f in glob.glob("results/review3/dg_w*.csv")])
+gq = dg[(dg.method == "groupdro") & (dg.split == 0)]
+COLS = [("paraguay_dr", "Paraguay", "N D"), ("fives", "FIVES", "N D G"), ("papila", "PAPILA", "N G"), ("hrf", "HRF", "N D G"),
+        ("afio_composite", "AFIO", "N D G"), ("hygd", "HYGD", "G only"), ("palm", "PALM", "N only"), ("chaksu", "Chákṣu", "N G")]
+gd = {c: gq[f"src_bacc:{c}"].mean() for c, _, _ in COLS if c != "chaksu"} | {"chaksu": gq.chaksu_bacc.mean()}
+hv = pd.concat([hv, pd.DataFrame([{"row": "Group DRO, MedSigLIP", **{k: round(v, 2) for k, v in gd.items()}}])], ignore_index=True)
+keys = [c for c, _, _ in COLS]
+hv["mean"] = hv[keys].mean(1)
+hv = pd.concat([hv[hv.row == "LOTUS"], hv[hv.row != "LOTUS"].sort_values("mean", ascending=False)])
+M = hv[keys + ["mean"]].to_numpy(float)
+cmap = LinearSegmentedColormap.from_list("fs", ["#F7F3EE", "#C9DCEB", "#5B93C4", "#173F70"])
+fig, ax = plt.subplots(figsize=(2.6, 1.9))
+ax.imshow(M, cmap=cmap, vmin=.2, vmax=.95, aspect="auto")
+for i in range(M.shape[0]):
+    best = M[:, :].max(0)
+    for j in range(M.shape[1]):
+        v = M[i, j]
+        ax.text(j, i, f"{v:.2f}"[1:], ha="center", va="center", fontsize=5.6, color="white" if v > .66 else INK,
+                fontweight="bold" if abs(v - best[j]) < 1e-9 else "normal")
+for x in (4.5, 6.5, 7.5):
+    ax.axvline(x, color="white", lw=2.2)
+ax.axhline(.5, color="white", lw=2.2)
+ax.set_xticks(range(len(keys) + 1), [n for _, n, _ in COLS] + ["Mean"], fontsize=5.6, rotation=45, ha="left", rotation_mode="anchor")
+ax.xaxis.tick_top()
+ax.set_yticks(range(len(hv)), hv.row, fontsize=5.8)
+ax.get_yticklabels()[0].set_fontweight("bold")
+ax.tick_params(length=0, pad=1.5)
+yb = len(hv) - .5 + .35
+for x0, x1, lab in [(-.5, 4.5, "bAcc"), (4.5, 6.5, "recall"), (6.5, 7.5, "OOD")]:
+    ax.annotate("", xy=(x0 + .1, yb), xytext=(x1 - .1, yb), xycoords="data", annotation_clip=False,
+                arrowprops=dict(arrowstyle="-", color="#888888", lw=.6))
+    ax.text((x0 + x1) / 2, yb + .25, lab, ha="center", va="top", fontsize=5.4, color="#555555", clip_on=False)
+ax.spines[:].set_visible(False)
+fig.savefig(FIG / "heatmap.pdf", bbox_inches="tight")
+print("heatmap rows", list(hv.row))

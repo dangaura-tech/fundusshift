@@ -87,9 +87,9 @@ Setting & Encoders and options & Configs & Runs & Selection\\
 \section{Diagnosis: What Breaks at an Unseen Source}\label{sec:diag}
 \begin{figure}[tb]
 \centering
-\begin{minipage}{.43\textwidth}\centering\includegraphics[width=\textwidth]{figures/val_test.pdf}\end{minipage}\hfill
-\begin{minipage}{.56\textwidth}\centering\includegraphics[width=\textwidth]{figures/heatmap.pdf}\end{minipage}
-\caption{Left: validation against test bAcc for 816 configurations (FLAIR, multimodal LLMs and the two NLL-rule sensitivity runs excluded). Most points lie well below the diagonal, and the fine-tuning cluster is nearly flat. Right: bAcc per unseen source for LOTUS (Sec.~\ref{sec:lotus}) and the validation-selected representatives; single-class sources show recall.}\label{fig:val}
+\begin{minipage}{.38\textwidth}\centering\includegraphics[width=\textwidth]{figures/val_test.pdf}\end{minipage}\hfill
+\begin{minipage}{.61\textwidth}\centering\includegraphics[width=\textwidth]{figures/heatmap.pdf}\end{minipage}
+\caption{Left: validation against test bAcc for 816 configurations; most lie well below the diagonal. Right: test bAcc per unseen source (recall for the single-class HYGD and PALM) for LOTUS (Sec.~\ref{sec:lotus}), the representatives and Group DRO on MedSigLIP features; sorted by mean, best per column in bold.}\label{fig:val}
 \end{figure}
 
 \textbf{Finding 1: Validation is a weak guide to new sources.} Validation exceeded test bAcc in 94.5\% of configurations, with a median gap of 0.194 (Fig.~\ref{fig:val}, left). Validation scores within a family sit in a narrow band (fine-tuning: 0.85--0.89), so we report regret, the test bAcc lost by trusting validation. Within a family the regret was modest (fine-tuning: 0.021; linear probes: 0.050), but across families validation chose badly. The MedSigLIP linear probe, highest on validation (0.920), ranked 16th of 816 on test (0.728) and reached 0.347 on Ch\'ak\d{s}u (best: 0.677).

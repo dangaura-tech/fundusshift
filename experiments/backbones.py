@@ -42,12 +42,12 @@ VLM = {  # name -> (open_clip arch, pretrained tag or None for hf-hub, pretraini
 }
 
 
-def build_retfound(name, num_classes=0):
+def build_retfound(name, num_classes=0, drop_path_rate=0.0):
     """RETFound as in the official code: 224 px, ImageNet normalisation, pretrained encoder loaded by matching keys."""
     import timm
     from timm.layers import resample_abs_pos_embed
     kw = {"global_pool": "avg"} if name == "retfound_mae" else {}
-    m = timm.create_model(VM[name][0], pretrained=False, img_size=224, num_classes=num_classes, **kw)
+    m = timm.create_model(VM[name][0], pretrained=False, img_size=224, num_classes=num_classes, drop_path_rate=drop_path_rate, **kw)
     torch.serialization.add_safe_globals([argparse.Namespace])  # RETFound MAE stores its training args
     ck = torch.load(GATED / name / f"{'RETFound_mae_natureCFP' if name == 'retfound_mae' else 'RETFound_dinov2_meh'}.pth",
                     map_location="cpu", weights_only=True)

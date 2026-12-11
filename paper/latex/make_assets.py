@@ -284,6 +284,7 @@ order2 = sorted(order, key=lambda x: -x[0])
 for n, q in [("LOTUS", L)] + [(x[1], x[2]) for x in order2 if not x[1].startswith(("Tip-Adapter-F", "CoOp ctx", "CoOp +", "Fine-tune (NLL"))]:
     H.append([row(q, "chaksu" if s == "chaksu" else f"src:{s}", "none", "bacc") for s in SRC]); rl.append(n)
 H = np.array(H)
+pd.DataFrame(H.round(2), columns=SRC).assign(row=rl)[["row"] + SRC].to_csv("results/figures/heatmap_values.csv", index=False)   # redrawn by make_figs_camera.py
 fig, ax = plt.subplots(figsize=(2.75, 2.0))
 im = ax.imshow(H, cmap="Blues", vmin=0, vmax=1, aspect="auto")
 ax.set_xticks(range(len(SRC)), ["Paraguay", "HYGD", "FIVES", "PALM", "PAPILA", "HRF", "AFIO", "Chákṣu"], rotation=40, ha="right", fontsize=6.5)
