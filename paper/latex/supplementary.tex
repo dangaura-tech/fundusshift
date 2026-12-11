@@ -509,7 +509,7 @@ Setting & Model & TS & EM pooled & EM per src. & True pooled & Oracle per src. &
 \G{s7_prior.tex}
 \end{tabular}}
 \end{table}
-\reading{No label-free fix helps reliably. TENT changes little, BatchNorm adaptation harms ResNet-50 (notably on single-class PALM), and T3A is mostly negative. EM prior estimation is unstable and usually worsens ECE. True per-source priors raise bAcc to 0.81--0.86 for most settings, so class balance is a large part of the shift, but this oracle uses test labels, and single-class sources make it easy.}
+\reading{No label-free fix helps reliably. TENT changes little, BatchNorm adaptation harms ResNet-50 (most of all on single-class PALM), and T3A is mostly negative. EM prior estimation is unstable and usually worsens ECE. True per-source priors raise bAcc to 0.81--0.86 for most settings, so class balance is a large part of the shift, but this oracle uses test labels, and single-class sources make it easy.}
 
 {\scriptsize
 \begin{longtable}{@{}llrrrrrr@{}}
@@ -929,7 +929,7 @@ Arm & Dev & Test bAcc & Eq-src & ECE TS & Rec.\,G & Ch\'ak\d{s}u\\\midrule
 Contrast & Difference & 2.5\% & 97.5\%\\\midrule
 \G{s12_srcboot.tex}
 \end{tabular}\end{table}
-\reading{Only the test-informed LOTUS has an interval above zero against the linear probe. The selection-free gains over the probe (about $+0.035$) are compatible with zero at the source level, and every frozen variant is level with the probe fused with the same text. The robust advantages are calibration and promise keeping (Tables 3 and 7 of the paper), not accuracy.}
+\reading{Only the test-informed LOTUS has an interval above zero against the linear probe. The selection-free gains over the probe (about $+0.035$) are compatible with zero at the source level, and every frozen variant is level with the probe fused with the same text. The advantages that hold up are calibration and promise keeping (Tables 3 and 7 of the paper), not accuracy.}
 
 \textbf{Refinements fixed before the run.} Six refinements of LOTUS, each targeting a measured failure: (i)~class-by-source balanced sampling (each class equal, each source equal within a class), since Bangladesh Eye supplies two thirds of training glaucoma; (ii)~out-of-source stacking, $z=a\,\mathcal{R}(\bar z_{\mathrm{heads}})+c\,\mathcal{R}(z_{\mathrm{text}})+b$ with $a,c\in\mathbb{R}$, $b\in\mathbb{R}^3$ fitted by class-balanced NLL on predictions of the bag head that left out each development image's source (falling back to Eq.~1 when a class has no out-of-source rows); (iii)~(ii) with $a$ and $c$ linear in the spread of the bag heads; (iv)~a bag of heads on the normalised image embedding initialised at the zero-shot classifier (recovered by least squares from the stored zero-shot logits, $R^2=1.00$) with a relative L2 pull $\lambda\in\{0.1,1,10\}$, as in CLAP; (v)~(ii) on the heads of (iv); (vi)~(ii) on the heads of (i). Gate: leave-one-source-out on the published development sources, three seeds, bAcc at least LOTUS $-0.005$ and NLL at most LOTUS. Passing arms were evaluated on the 50 rotations (seed 0) and entered a nested selection with LOTUS.
 
