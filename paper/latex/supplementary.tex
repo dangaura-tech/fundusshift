@@ -27,6 +27,12 @@
 {\sloppy\tableofcontents}
 
 \section{Data}\label{s:data}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/samples.pdf}
+\caption{Images from eight public sources (class in brackets), showing differences in field of view, colour and quality.}\label{fig:samples}
+\end{figure}
+
 \subsection{Sources, label scope and licences}
 Table~\ref{tab:src} lists every source with its class counts per split. ``Scope'' records which diseases a source graded: in DR-only sources a normal label means ``no DR'', and glaucoma was not assessed.
 {\tiny\setlength{\tabcolsep}{2.5pt}
@@ -613,6 +619,8 @@ Initial design: bag + projection + text & .792 & .151 & .575 & .764 & .100\\
 \bottomrule
 \end{tabular}
 \end{table}
+\textbf{Between-site projection of the initial design.} Before each head, with $\mu_{r,c}$ the mean of site $r$ and class $c$ on the head's training rows and $\mu_c$ the class mean, $U_s$ holds the right singular vectors of the stacked deviations $\mu_{r,c}-\mu_c$, one per site--class pair present (11--13 per head, 14 on all development data; the code caps the number at 32, which is never reached), of which up to three have near-zero singular value because the count-weighted deviations of each class sum to zero. Each head sees $(I-U_sU_s^{\top})\,\bar t(x)$. Table~\ref{tab:devabl} has no ``bag without projection'' row; the effect of the projection alone is isolated by the rotation factorial (S6; Table~4 of the paper).
+
 
 \subsection{Design search on development sources}
 The design search below produced the initial design; LOTUS removes its projection after the rotation ablation (Table~\ref{tab:abl}). All results in this section are leave-one-development-source-out on development data, equal-site mean, three seeds unless noted, and use no test row. Table~\ref{tab:gate7} compares losses (cross-entropy; a conditional-logit pair loss across sites, ``cross''; the same within sites, ``strata''), a single head against a leave-one-source-out bag, the between-site projection (``nap''), and text fusion with one bank or all three, on pooled MedSigLIP features.
@@ -895,7 +903,7 @@ Analyses added for the final version (\texttt{experiments/camera\_ready.py}, \te
 \textbf{Regret of validation selection.} Rank correlations are uninformative when validation scores span a narrow range, so Table~\ref{tab:regret} reports, per setting, the test bAcc of the configuration with the highest validation bAcc against the best and the median configuration on test.
 
 \begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Regret of validation selection on the published split (configuration means over seeds; 816 configurations of Fig.~2 of the paper). Rank: test rank of the validation-selected configuration within its setting.}\label{tab:regret}
+\caption{Regret of validation selection on the published split (configuration means over seeds; 816 configurations of Fig.~1 of the paper). Rank: test rank of the validation-selected configuration within its setting.}\label{tab:regret}
 \begin{tabular}{@{}lrrrrrrrr@{}}\toprule
 & & \multicolumn{5}{c}{Test bAcc} & \multicolumn{2}{c}{Ch\'ak\d{s}u bAcc}\\\cmidrule(lr){3-7}\cmidrule(l){8-9}
 Setting & Configs & Selected & Best & Median & Regret & Rank & Selected & Best\\\midrule

@@ -194,7 +194,7 @@ print("[ok]")
 from PIL import Image
 from scipy.stats import spearmanr
 INK, GRID = "#333333", "#D9D9D9"
-plt.rcParams.update({"axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "font.size": 7.5, "axes.linewidth": .5})
+plt.rcParams.update({"axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "font.size": 7, "axes.linewidth": .5})
 FAM = {"finetune": "Fine-tuning", "linear-probe": "Frozen probes", "mlp-probe": "Frozen probes", "16-shot-probe": "16-shot probes", "zero-shot": "Prompt methods", "coop": "Prompt methods", "coop-ctxinit": "Prompt methods", "coop-lp": "Prompt methods", "tip-adapter": "Prompt methods", "tip-adapter-f": "Prompt methods", "erm": "DG methods", "groupdro": "DG methods", "coral": "DG methods", "swad": "DG methods", "wise-ft": "DG methods"}
 COL = {"Fine-tuning": ("#2F6DB5", "o"), "Frozen probes": ("#2A9D8F", "s"), "16-shot probes": ("#E08A1E", "^"), "Prompt methods": ("#8E5BB5", "D"), "DG methods": ("#C8455A", "v")}
 
@@ -206,19 +206,19 @@ c_ = m[m["view"] == "chaksu"].groupby(["setting", "model", "config"]).bacc.mean(
 sc = pd.concat([a, b, c_], axis=1).dropna().reset_index()
 print("configs in scatter", len(sc), "runs", len(m[m["view"] == "test"]), "spearman all", round(spearmanr(sc.val, sc.test)[0], 3), "finetune", round(spearmanr(sc[sc.setting == "finetune"].val, sc[sc.setting == "finetune"].test)[0], 3), "chaksu all", round(spearmanr(sc.val, sc.chaksu)[0], 3), "val-test gap median", round((sc.val - sc.test).median(), 3), "share val>test", round((sc.val > sc.test).mean(), 3))
 print("model count", m.model.nunique(), "settings", m.setting.nunique())
-fig, ax = plt.subplots(figsize=(2.75, 2.45))
+fig, ax = plt.subplots(figsize=(2.1, 1.95))
 for fam, (col, mk) in COL.items():
     q = sc[sc.setting.map(FAM) == fam]
     ax.scatter(q.val, q.test, s=7, c=col, marker=mk, alpha=.65, linewidths=0, label=fam)
 lv, lt = row(L, "validation", "none", "bacc"), row(L, "test", "none", "bacc")
-ax.scatter([lv], [lt], s=70, marker="*", c="#111111", label="LOTUS", zorder=5)
+ax.scatter([lv], [lt], s=50, marker="*", c="#111111", label="LOTUS", zorder=5)
 ax.plot([.3, 1], [.3, 1], ls="--", lw=.5, c="#888888")
 ax.text(.47, .50, "val = test", rotation=44, fontsize=6, color="#666666")
 ax.set_xlim(.3, .95); ax.set_ylim(.3, .95)
 ax.set_xlabel("Validation bAcc (development sources)"); ax.set_ylabel("Test bAcc (unseen sources)")
 ax.grid(lw=.3, color=GRID); ax.set_axisbelow(True)
 ax.spines[["top", "right"]].set_visible(False)
-ax.legend(frameon=False, fontsize=5.6, loc="lower center", bbox_to_anchor=(.5, 1.0), ncol=3, handletextpad=.05, columnspacing=.5, borderpad=0, labelspacing=.2)
+ax.legend(frameon=False, fontsize=6.2, loc="lower center", bbox_to_anchor=(.5, 1.0), ncol=3, handletextpad=.05, columnspacing=.5, borderpad=0, labelspacing=.2)
 fig.savefig(FIG / "val_test.pdf", bbox_inches="tight")
 
 # Rotation
@@ -253,7 +253,7 @@ for n, q in series:
 write("tab_rotation.tex", txt)
 print(txt)
 # figure: rotation strip + reliability promises
-fig, axs = plt.subplots(1, 4, figsize=(6.6, 1.75), gridspec_kw=dict(width_ratios=[1.5, 1, 1, 1]))
+fig, axs = plt.subplots(1, 4, figsize=(4.8, 1.55), gridspec_kw=dict(width_ratios=[1.25, 1, 1, 1]))
 ax = axs[0]
 names = [n for n, _ in series]
 for i, (n, q) in enumerate(series):
@@ -263,16 +263,16 @@ for i, (n, q) in enumerate(series):
 ax.set_yticks(range(len(names)), names); ax.invert_yaxis()
 ax.set_xlabel("Test bAcc over 50 rotations"); ax.grid(axis="x", lw=.3, color=GRID)
 ax.spines[["top", "right"]].set_visible(False)
-for ax, (ci, ct, ttl, promise) in zip(axs[1:], [("risk_internal", "risk_test", "Risk at 80% coverage", None), ("lac_internal", "lac_test", "LAC coverage (nominal .90)", .9), ("cov_internal", "cov_test", "Coverage (target .80)", .8)]):
+for ax, (ci, ct, ttl, promise) in zip(axs[1:], [("risk_internal", "risk_test", "Risk, 80% cov.", None), ("lac_internal", "lac_test", "LAC cov. (.90)", .9), ("cov_internal", "cov_test", "Coverage (.80)", .8)]):
     for i, (n, q) in enumerate(series[:4]):
         ax.plot([0, 1], [q[ci].mean(), q[ct].mean()], marker="os^D"[i], ms=3, lw=1, color=["#111111", "#2A9D8F", "#E08A1E", "#2F6DB5"][i], label=n)
     if promise:
         ax.axhline(promise, ls="--", lw=.5, color="#888888")
-    ax.set_xticks([0, 1], ["Internal", "Test"]); ax.set_xlim(-.25, 1.25); ax.set_title(ttl, fontsize=7)
+    ax.set_xticks([0, 1], ["Int.", "Test"]); ax.set_xlim(-.25, 1.25); ax.set_title(ttl, fontsize=6.5)
     ax.grid(axis="y", lw=.3, color=GRID); ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout(w_pad=.6, rect=(0, 0, 1, .9))
 h_, l_ = axs[1].get_legend_handles_labels()
-fig.legend(h_, l_, frameon=False, fontsize=6, loc="upper right", ncol=4, bbox_to_anchor=(.99, 1.03), handlelength=1.4, columnspacing=.9)
+fig.legend(h_, l_, frameon=False, fontsize=6.5, loc="upper right", ncol=4, bbox_to_anchor=(.99, 1.06), handlelength=1.2, columnspacing=.7)
 fig.savefig(FIG / "rotation.pdf", bbox_inches="tight")
 
 # Heatmap: per source
@@ -282,13 +282,13 @@ order2 = sorted(order, key=lambda x: -x[0])
 for n, q in [("LOTUS", L)] + [(x[1], x[2]) for x in order2 if not x[1].startswith(("Tip-Adapter-F", "CoOp ctx", "CoOp +", "Fine-tune (NLL"))]:
     H.append([row(q, "chaksu" if s == "chaksu" else f"src:{s}", "none", "bacc") for s in SRC]); rl.append(n)
 H = np.array(H)
-fig, ax = plt.subplots(figsize=(3.75, 2.45))
+fig, ax = plt.subplots(figsize=(2.75, 2.0))
 im = ax.imshow(H, cmap="Blues", vmin=0, vmax=1, aspect="auto")
-ax.set_xticks(range(len(SRC)), ["Paraguay", "HYGD", "FIVES", "PALM", "PAPILA", "HRF", "AFIO", "Chákṣu"], rotation=35, ha="right", fontsize=6.5)
-ax.set_yticks(range(len(rl)), rl, fontsize=6)
+ax.set_xticks(range(len(SRC)), ["Paraguay", "HYGD", "FIVES", "PALM", "PAPILA", "HRF", "AFIO", "Chákṣu"], rotation=40, ha="right", fontsize=6.5)
+ax.set_yticks(range(len(rl)), rl, fontsize=5.8)
 for i in range(H.shape[0]):
     for j in range(H.shape[1]):
-        ax.text(j, i, f"{H[i, j]:.2f}"[1:] if H[i, j] < 1 else "1.0", ha="center", va="center", fontsize=5.3, color="white" if H[i, j] > .6 else INK)
+        ax.text(j, i, f"{H[i, j]:.2f}"[1:] if H[i, j] < 1 else "1.0", ha="center", va="center", fontsize=5.6, color="white" if H[i, j] > .6 else INK)
 ax.spines[:].set_visible(False); ax.tick_params(length=0)
 fig.savefig(FIG / "heatmap.pdf", bbox_inches="tight")
 

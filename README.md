@@ -138,9 +138,9 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 
 | Paper item | Script | Saved table |
 |---|---|---|
-| Benchmark results and baseline reliability (Tables 2, 5, 6; Fig. 2) | `experiments/full_eval.py` | `results/full_eval/` |
+| Benchmark results and baseline reliability (Tables 2, 5, 6; Fig. 1) | `experiments/full_eval.py` | `results/full_eval/` |
 | LOTUS on the published split, paired tests (Tables 5, 6) | `experiments/lotus_eval.py` | `results/lotus/` |
-| Rotations (Table 3, Fig. 3) | `experiments/supplement.py`, `experiments/revision_runs.py`, `experiments/lotus_rotation.py` | `results/supplement/rotation.csv`, `results/lotus/rotation_lotus.csv` |
+| Rotations (Table 3, Fig. 2) | `experiments/supplement.py`, `experiments/revision_runs.py`, `experiments/lotus_rotation.py` | `results/supplement/rotation.csv`, `results/lotus/rotation_lotus.csv` |
 | Rotation ablation, seeds, glaucoma-source and region analyses (Table 4; Suppl. S6) | `experiments/revision_runs.py` | `results/revision/` |
 | Selection without held-out data, input versus recipe, prior correction over rotations, screening thresholds (Sec. 5; Suppl. S6) | `experiments/extra_runs.py` | `results/extra/` |
 | Shift-aware reference (Table 7) | `experiments/revision_runs.py certify` | `results/revision/certify_no_projection/` |
