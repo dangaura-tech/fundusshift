@@ -13,12 +13,14 @@ Code, results and supplementary material for:
 
 **Paper (PDF, 15 pages):** [view online](https://github.com/dangaura-tech/fundusshift/blob/main/paper/main.pdf) · [download](https://github.com/dangaura-tech/fundusshift/raw/main/paper/main.pdf)
 
-**Supplementary material (PDF, 42 pages):** [view online](https://github.com/dangaura-tech/fundusshift/blob/main/paper/supplementary.pdf) · [download](https://github.com/dangaura-tech/fundusshift/raw/main/paper/supplementary.pdf)
+**Supplementary material (PDF, 45 pages):** [view online](https://github.com/dangaura-tech/fundusshift/blob/main/paper/supplementary.pdf) · [download](https://github.com/dangaura-tech/fundusshift/raw/main/paper/supplementary.pdf)
 
 ## Main results
 
 - Choosing the configuration in each rotation from development data only (leave-one-source-out; the selection-free estimate) gave balanced accuracy 0.780 against 0.746 for the strongest probe (higher on 39 of 50) and ECE 0.035 against 0.084 (lower on 47 of 50); against the probe fused with the same text it is level in accuracy (+0.003) and better calibrated (0.035 against 0.043).
 - LOTUS itself, an exploratory configuration chosen with held-out results, reached 0.789 over 50 rotations (three seeds; higher than the probe on 43 of 50) and ECE 0.034.
+- Source-level uncertainty (fourteen sources resampled): the selection-free gain over the probe is +0.034 (95% interval -0.003 to 0.072) and +0.001 over the probe fused with the same text; calibration and promise keeping are the robust advantages. On the published split, nested selection picks the initial design (0.815).
+- Six refinements fixed before the run (class-by-source balanced sampling, out-of-source stacking, a text-anchored head, and combinations) improved development leave-one-source-out scores by up to +0.028 bAcc, but none beat LOTUS over the 50 rotations (Suppl. S12).
 - Validation barely ranks fine-tuned models at unseen sources (Spearman 0.05); development-tuned risk, conformal and specificity targets break at new sources; glaucoma is the weakest class.
 - Leave-one-source-out thresholds kept a 10% risk target on 42 of 50 rotations instead of 19.
 - Fine-tuned ConvNeXt-T (CE, Group DRO), retrained on ten rotations, trailed LOTUS on all ten (bAcc 0.663 and 0.652 against 0.781; ECE 0.136 and 0.113 against 0.038).
@@ -116,6 +118,9 @@ python -m experiments.review_baselines rotation|external|summary --root $ROOT  #
 python -m experiments.recipe_ablation --root $ROOT [--summary]                 # head recipe components
 python -m experiments.rot_finetune --root $ROOT --k K --method ce|groupdro     # scripts/rot_finetune.sbatch
 python -m experiments.sourcewise --root $ROOT --worker W --workers N [--summary]  # per-source reliability, label protocols (CPU)
+python -m experiments.camera_ready regret|pubnested|srcboot                      # Suppl. S12 (CPU)
+python -m experiments.lotus_plus dev|rotation|nested --root $DATA_ROOT --out results/lotus_plus  # refinements (CPU)
+python -m experiments.lotus_plus_summary
 ```
 `$ROOT` holds `data/`, `runs/` and `results/` as on the cluster.
 
@@ -125,6 +130,7 @@ FS_DATA=$DATA FS_RUNS=$DATA/runs python paper/latex/make_assets.py
 FS_DATA=$DATA python paper/latex/make_supp.py
 FS_DATA=$DATA FS_RUNS=$DATA/runs python paper/latex/make_supp_extra.py
 python paper/latex/make_supp_review.py
+python paper/latex/make_supp_camera.py
 cd paper/latex && latexmk -pdf main.tex supplementary.tex
 ```
 
@@ -132,14 +138,14 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 
 | Paper item | Script | Saved table |
 |---|---|---|
-| Benchmark results and baseline reliability (Tables 2, 7, 8; Fig. 2) | `experiments/full_eval.py` | `results/full_eval/` |
-| LOTUS on the published split, paired tests (Tables 7, 8) | `experiments/lotus_eval.py` | `results/lotus/` |
-| Rotations (Table 5, Fig. 3) | `experiments/supplement.py`, `experiments/revision_runs.py`, `experiments/lotus_rotation.py` | `results/supplement/rotation.csv`, `results/lotus/rotation_lotus.csv` |
-| Rotation ablation, seeds, glaucoma-source and region analyses (Table 6; Suppl. S6) | `experiments/revision_runs.py` | `results/revision/` |
+| Benchmark results and baseline reliability (Tables 2, 5, 6; Fig. 2) | `experiments/full_eval.py` | `results/full_eval/` |
+| LOTUS on the published split, paired tests (Tables 5, 6) | `experiments/lotus_eval.py` | `results/lotus/` |
+| Rotations (Table 3, Fig. 3) | `experiments/supplement.py`, `experiments/revision_runs.py`, `experiments/lotus_rotation.py` | `results/supplement/rotation.csv`, `results/lotus/rotation_lotus.csv` |
+| Rotation ablation, seeds, glaucoma-source and region analyses (Table 4; Suppl. S6) | `experiments/revision_runs.py` | `results/revision/` |
 | Selection without held-out data, input versus recipe, prior correction over rotations, screening thresholds (Sec. 5; Suppl. S6) | `experiments/extra_runs.py` | `results/extra/` |
-| Shift-aware reference (Table 9) | `experiments/revision_runs.py certify` | `results/revision/certify_no_projection/` |
+| Shift-aware reference (Table 7) | `experiments/revision_runs.py certify` | `results/revision/certify_no_projection/` |
 | Per-source, disease-level and scope tables, risk-coverage curves (Suppl. S4, S5) | `experiments/review_tables.py` | `results/lotus/review/` |
-| Development ablation and design search (Table 4; Suppl. S8) | `experiments/strata_gate*.py`, `experiments/rptoken.py` | `results/strata/` |
+| Development ablation and design search (Suppl. S8) | `experiments/strata_gate*.py`, `experiments/rptoken.py` | `results/strata/` |
 | Label-scope analysis | `experiments/scope.py` | `results/scope/` |
 | Projection analysis, site and disease probes | `experiments/review_checks.py`, `experiments/site_probe.py` | `results/review/` |
 | Patch-level evidence maps (initial design) | `experiments/evidence_maps.py` | figure in the supplementary material |
@@ -147,6 +153,8 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 | Site standardization (Suppl. S10) | `experiments/site_adapt.py` | `results/site_adapt/` |
 | Probe + text, seed bag, recipe ablation, fine-tuning over rotations (Sec. 6.2; Suppl. S9) | `experiments/review_baselines.py`, `experiments/recipe_ablation.py`, `experiments/rot_finetune.py` | `results/review_baselines/`, `results/recipe_ablation/`, `results/rot_finetune/` |
 | Per-source reliability and label protocols (Secs. 6.1, 6.5, 7; Suppl. S11) | `experiments/sourcewise.py` | `results/sourcewise/` |
+| Regret of validation selection, published-split nested selection, source-level bootstrap (Secs. 4, 5, 6.1; Suppl. S12) | `experiments/camera_ready.py` | `results/camera_ready/` |
+| Refinements fixed before the run (Sec. 6.2; Suppl. S12; plan in the docstring) | `experiments/lotus_plus.py`, `experiments/lotus_plus_summary.py` | `results/lotus_plus/` |
 
 ## Licence
 

@@ -598,6 +598,22 @@ Seeds & 0, 1, 2 on the published split and on every rotation; the main rotation 
 \end{tabular}
 \end{table}
 
+\begin{table}[h]
+\caption{Development ablation of the initial design (Table~4 of the submitted version) (leave-one-development-source-out, three seeds, equal-site mean; no test data). False G: non-glaucoma images predicted G (not recorded for text only).}\label{tab:devabl}
+\centering\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuration & bAcc & ECE & NLL & Recall G & False G\\
+\midrule
+Single linear head on tokens & .689 & .128 & .717 & .608 & .164\\
+Text only (three banks) & .758 & .245 & .749 & .605 & --\\
+Bag + projection & .744 & .110 & .635 & .825 & .181\\
+Single head + text & .759 & .133 & .616 & .650 & .098\\
+Initial design: bag + projection + text & .792 & .151 & .575 & .764 & .100\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Design search on development sources}
 The design search below produced the initial design; LOTUS removes its projection after the rotation ablation (Table~\ref{tab:abl}). All results in this section are leave-one-development-source-out on development data, equal-site mean, three seeds unless noted, and use no test row. Table~\ref{tab:gate7} compares losses (cross-entropy; a conditional-logit pair loss across sites, ``cross''; the same within sites, ``strata''), a single head against a leave-one-source-out bag, the between-site projection (``nap''), and text fusion with one bank or all three, on pooled MedSigLIP features.
 {\scriptsize
@@ -746,7 +762,7 @@ Arm & bAcc & Scope-aware bAcc & ECE & Recall G & N$\to$G, DR-only & N$\to$G, ful
 \end{table}
 {\scriptsize
 \begin{longtable}{@{}llrrlrrrr@{}}
-\caption{LOTUS thresholds from Cal-B against the leave-one-source-out reference, 50 rotations, with and without the normal certificate; Held: rotations where test risk stayed at or below 10\%. Cal-B is used whole, as in Table~9 of the paper (same values); the rotation table of the paper (Table~5) fits on one half of Cal-B and reads the other, so its LOTUS values differ in the third decimal.}\label{tab:cert}\\
+\caption{LOTUS thresholds from Cal-B against the leave-one-source-out reference, 50 rotations, with and without the normal certificate; Held: rotations where test risk stayed at or below 10\%. Cal-B is used whole, as in Table~7 of the paper (same values); the rotation table of the paper (Table~3) fits on one half of Cal-B and reads the other, so its LOTUS values differ in the third decimal.}\label{tab:cert}\\
 \toprule
 Fitted on & Target & Test cov. & Test risk & Held & FR & G$\to$N & Ch\'ak\d{s}u cov. & Ch\'ak\d{s}u risk\\
 \midrule\endfirsthead
@@ -773,7 +789,7 @@ Metric & Baseline & Baseline value & Diff. & 95\% CI & Adj. $p$\\
 \end{longtable}}
 
 \begin{table}[htbp]
-\caption{Configurations with development bAcc of at least 0.791, all evaluated on the published split; the one with the highest test bAcc (bold) became the initial design, and LOTUS is this configuration without the projection. Values are from the selection run; the re-run used everywhere else (Table~7 of the paper) gives the initial design 0.815, recall G 0.753 and Ch\'ak\d{s}u 0.733. All ten exceed the best test bAcc of any validation-selected representative (0.748).}\label{tab:cand}\centering\scriptsize
+\caption{Configurations with development bAcc of at least 0.791, all evaluated on the published split; the one with the highest test bAcc (bold) became the initial design, and LOTUS is this configuration without the projection. Values are from the selection run; the re-run used everywhere else (Table~5 of the paper) gives the initial design 0.815, recall G 0.753 and Ch\'ak\d{s}u 0.733. All ten exceed the best test bAcc of any validation-selected representative (0.748).}\label{tab:cand}\centering\scriptsize
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -786,7 +802,7 @@ Configuration & Dev & Test bAcc & Eq-src & Recall G & NLL (TS) & Ch\'ak\d{s}u\\
 
 \subsection{Follow-up: clean selection, input versus recipe, prior correction, screening}\label{s:followup}
 All on the 50 rotations (\texttt{experiments/extra\_runs.py}, \texttt{results/extra}).
-\begin{table}[h]\caption{Follow-up results, means over rotations. Nested: arm chosen per rotation by leave-one-source-out on development only (LOTUS 29, initial design 8, single head + text 7, other 6). Three-seed means; with seed 0, as in Table~5 of the paper, nested selection gives 0.779 and the probe fused with text 0.777. EM: label-free prior correction per test source.}\label{tab:followup}\centering\scriptsize
+\begin{table}[h]\caption{Follow-up results, means over rotations. Nested: arm chosen per rotation by leave-one-source-out on development only (LOTUS 29, initial design 8, single head + text 7, other 6). Three-seed means; with seed 0, as in Table~3 of the paper, nested selection gives 0.779 and the probe fused with text 0.777. EM: label-free prior correction per test source.}\label{tab:followup}\centering\scriptsize
 \begin{tabular}{lcccc}\toprule
 Model & bAcc & ECE (TS) & bAcc after EM & ECE after EM\\\midrule
 Nested selection (no held-out data) & 0.780 & 0.035 & -- & --\\
@@ -810,7 +826,7 @@ Method & bAcc & Eq-src & Recall G & ECE & Risk & LAC & Ch\'ak\d{s}u & LOTUS high
 \reading{Fine-tuned models trail LOTUS on every one of these rotations, by about 0.12 in bAcc, with three times its ECE and lower recall G, so Finding~4 holds beyond the published split. The probe fused with text matches LOTUS in bAcc on these ten partitions and is slightly worse calibrated.}
 
 \textbf{Recipe components} (\texttt{experiments/recipe\_ablation.py}, \texttt{results/recipe\_ablation}). One head on all development sources plus text (0.786, within 0.002 of LOTUS), one component changed at a time, 50 rotations, seed 0.
-\begin{table}[h]\centering\scriptsize\caption{Head recipe ablation. Reference: smoothing 0.1, class-balanced resampling, 12 epochs, AdamW lr $3\cdot10^{-4}$, weight decay $10^{-2}$, best epoch by validation bAcc. Last column: rotations where the reference is higher.}\label{tab:recipe}
+\begin{table}[h]\centering\scriptsize\caption{Head recipe ablation. Reference: smoothing 0.1, class-balanced resampling, 12 epochs, AdamW lr $3\cdot10^{-4}$, weight decay $10^{-2}$, best epoch by validation bAcc. Last column: rotations where the reference is higher.}\label{tab:recipeabl}
 \begin{tabular}{@{}lrrrrrr@{}}\toprule
 Variant & bAcc & $\Delta$ & ECE & NLL & Recall G & Ref.\ higher\\\midrule
 \G{s9_recipe.tex}
@@ -845,7 +861,7 @@ Cohort & Model & Rec.\,N & D1 & D2 & D3 & D4 & Cov. & Risk & NLL & Sp.90 & Se.90
 \G{s10_ext2.tex}
 \end{tabular}\end{table}
 D1--D4: recall D by ICDR grade on Messidor-2 (mild DR is the hard grade for every model). Seed standard deviation of bAcc: LOTUS 0.011 (Messidor-2) and 0.005 (G1020); ConvNeXt-T 0.008--0.039. Paired bootstrap of bAcc (2,000 resamples, seed-averaged probabilities), LOTUS minus comparator: Messidor-2, initial design $-0.019$ [$-0.029$, $-0.009$], zero-shot +0.026 [0.008, 0.043], CE $-0.003$ [$-0.026$, 0.021], Group DRO +0.031 [0.007, 0.055]; G1020, initial design 0.000 [$-0.009$, 0.008], zero-shot +0.055, CE +0.052, Group DRO +0.043 (all intervals above 0), differences between models that all sit at chance AUROC.
-$^*$From \texttt{experiments/review\_baselines.py}: the linear probe of the rotations (class-weighted cross-entropy on pooled features), refit on the published split with seeds 0--2, alone and fused 1/2 + 1/2 with the same text scores as LOTUS; same TS and evaluation; LAC and FD were not computed for them. This probe reaches bAcc 0.791 on the published test split. It has the recipe of the class-weighted cross-entropy probe of S3 (0.778 there) but other seeds (0, 1000, 2000 against 0, 1, 2), so the gap is seed variance of best-epoch selection; both are above the validation-selected linear-probe representative (0.728, Table~7 of the paper). Paired bootstrap intervals use seed-averaged probabilities, so they need not equal differences of the seed-mean bAcc in the table.
+$^*$From \texttt{experiments/review\_baselines.py}: the linear probe of the rotations (class-weighted cross-entropy on pooled features), refit on the published split with seeds 0--2, alone and fused 1/2 + 1/2 with the same text scores as LOTUS; same TS and evaluation; LAC and FD were not computed for them. This probe reaches bAcc 0.791 on the published test split. It has the recipe of the class-weighted cross-entropy probe of S3 (0.778 there) but other seeds (0, 1000, 2000 against 0, 1, 2), so the gap is seed variance of best-epoch selection; both are above the validation-selected linear-probe representative (0.728, Table~5 of the paper). Paired bootstrap intervals use seed-averaged probabilities, so they need not equal differences of the seed-mean bAcc in the table.
 
 \textbf{Is G1020 learnable at all?} As a diagnostic (no model of the paper is changed), a logistic regression on the same frozen MedSigLIP tokens was trained and tested within each cohort by 5-fold cross-validation (5 repetitions, three regularization strengths; \texttt{experiments/external\_learnability.py}). Messidor-2 DR vs normal reached AUROC 0.89--0.93; G1020 glaucoma vs non-glaucoma reached 0.46--0.47. G1020's labels are therefore not recoverable from these image features even with in-cohort training; on inspection its non-glaucoma class includes eyes with other retinal findings, which explains the many DR predictions. G1020 is a test of label definition rather than of glaucoma transfer, and glaucoma transfer to non-Asian populations remains untested.
 \reading{DR transfers in ranking and calibration but not in decisions: normals are over-called, as glaucoma (14\% of all images predicted G) or DR, and coverage and LAC promises fail as at the test sources. The plain probe ranks DR as well as LOTUS but is worse calibrated; fused with text it matches LOTUS on Messidor-2.}
@@ -853,7 +869,7 @@ $^*$From \texttt{experiments/review\_baselines.py}: the linear probe of the rota
 \textbf{Label-free site standardization (negative).} Rules written before the run (\texttt{docs/protocol\_site\_adapt.md}; \texttt{experiments/site\_adapt.py}): token features of each site standardized with that site's own mean and std, from its images and no labels (the frozen-feature analogue of AdaBN), either at unseen sites only (heads unchanged) or at every source (heads refit). Adoption required higher mean bAcc than LOTUS on at least 30 of 50 rotations. Over the 50 rotations (seed 0), bAcc fell from 0.788 to 0.685 (unseen sites only) and 0.692 (every source), lower on all 50; recall G fell from 0.708 to 0.394 and 0.442; ECE after TS was 0.055 and 0.034 (LOTUS 0.034). Neither variant is adopted. On the external cohorts (exploratory; seen before the idea) it raised Messidor-2 bAcc to 0.737 and 0.718 at unchanged AUROC (0.82), a shift of the decision bias rather than of the ranking, and left G1020 at chance (AUROC 0.50). A site's own mean carries its class mix, so standardizing it away removes disease signal, as the between-site projection did.
 
 \section{Per-Source Reliability and Label Protocols}\label{s:srcrel}
-From \texttt{experiments/sourcewise.py}, CPU only: LOTUS is refit on each of the 50 rotations (seed 0; the refit reproduces the stored test bAcc of Table~5 of the paper exactly), and every held-out source is scored on its own. Rotations are related partitions of one pool of fourteen sources, not independent replications, so the tables below describe sensitivity to which sources are held out. Over three seeds, LOTUS rotation bAcc had median 0.795 (IQR 0.764--0.822, range 0.711--0.860, s.d.\ 0.039); its paired gain over the linear probe (seed 0) had median +0.037 (IQR +0.011 to +0.079, range $-0.061$ to +0.165).
+From \texttt{experiments/sourcewise.py}, CPU only: LOTUS is refit on each of the 50 rotations (seed 0; the refit reproduces the stored test bAcc of Table~3 of the paper exactly), and every held-out source is scored on its own. Rotations are related partitions of one pool of fourteen sources, not independent replications, so the tables below describe sensitivity to which sources are held out. Over three seeds, LOTUS rotation bAcc had median 0.795 (IQR 0.764--0.822, range 0.711--0.860, s.d.\ 0.039); its paired gain over the linear probe (seed 0) had median +0.037 (IQR +0.011 to +0.079, range $-0.061$ to +0.165).
 
 \begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
 \caption{LOTUS per held-out source, means over the rotations in which the source is on the test side ($n$). ECE before TS, after TS on Cal-A, and after an oracle TS fitted on the source's own test labels (diagnostic, not deployable). Cov./Risk: at the Cal-B threshold for 80\% coverage. LAC: coverage at nominal 0.90. GRAPE and HYGD hold glaucoma only, so their bAcc is recall G.}\label{tab:srcrel}
@@ -872,6 +888,52 @@ Protocol & Dropped & bAcc & Scope & Full & Rec.\,G & ECE & Risk & LAC & Higher\\
 \G{s11_label.tex}
 \end{tabular}\end{table}
 \reading{Strict protocols lower accuracy rather than raise it. Removing DR-only normals (7,553 images per rotation) cut bAcc by 0.031 (lower on 43 of 50) and roughly doubled ECE while raising recall G, because N loses most of its examples. Removing Bangladesh Eye glaucoma cut bAcc by 0.015 on average over the 28 rotations where it is on the development side (lower on 18) and cut recall G. Scope-aware scoring adds 0.022--0.044 to every protocol, so some measured error is label scope, not visual shift; the ranking of protocols is unchanged. The harmonized labels are thus not inflating the headline result, but bAcc on full-scope sources (0.753) is the stricter reading of LOTUS's accuracy.}
+
+\section{Selection, Uncertainty and Pre-Declared Refinements}\label{s:camera}
+Analyses added for the final version (\texttt{experiments/camera\_ready.py}, \texttt{experiments/lotus\_plus.py}, \texttt{results/camera\_ready}, \texttt{results/lotus\_plus}; CPU only, from saved features). The plan, gates and selection rules of the refinements were written before any run; the projection-free LOTUS refit inside the new code reproduces the stored rotation results exactly (maximum absolute difference in test bAcc 0 over 51 partitions).
+
+\textbf{Regret of validation selection.} Rank correlations are uninformative when validation scores span a narrow range, so Table~\ref{tab:regret} reports, per setting, the test bAcc of the configuration with the highest validation bAcc against the best and the median configuration on test.
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Regret of validation selection on the published split (configuration means over seeds; 816 configurations of Fig.~2 of the paper). Rank: test rank of the validation-selected configuration within its setting.}\label{tab:regret}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+& & \multicolumn{5}{c}{Test bAcc} & \multicolumn{2}{c}{Ch\'ak\d{s}u bAcc}\\\cmidrule(lr){3-7}\cmidrule(l){8-9}
+Setting & Configs & Selected & Best & Median & Regret & Rank & Selected & Best\\\midrule
+\G{s12_regret.tex}
+\end{tabular}\end{table}
+\reading{Within a family, validation picks a configuration well above the median (fine-tuning: regret 0.021; linear probes: 0.050), so it is not useless. Across families it fails: the highest validation score overall belongs to the MedSigLIP linear probe, 16th of 816 on test and far from the best on Ch\'ak\d{s}u.}
+
+\textbf{Nested selection on the published split.} The rule of the rotations (each of the nine ablation arms scored by leave-one-source-out on the seven development sources, seed 0) is applied to the published split; the chosen arm's test scores are three-seed means.
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Nested selection on the published split. Dev: leave-one-source-out bAcc on development sources (no test row read). Test columns only for the chosen arm and LOTUS.}\label{tab:pubnested}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Arm & Dev & Test bAcc & Eq-src & ECE TS & Rec.\,G & Ch\'ak\d{s}u\\\midrule
+\G{s12_pubnested.tex}
+\end{tabular}\end{table}
+\reading{Without test data the rule picks the initial design (0.815, Eq-src 0.723), which is the selection-free published-split estimate; LOTUS's 0.830 is test-informed.}
+
+\textbf{Source-level uncertainty.} Rotations share sources, so win counts overstate certainty. Table~\ref{tab:srcboot} resamples the fourteen sources with replacement (5,000 draws) and recomputes the mean per (rotation, source) bAcc difference, seed 0.
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Equal-source bAcc differences over the 50 rotations with 95\% source-cluster bootstrap intervals.}\label{tab:srcboot}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Contrast & Difference & 2.5\% & 97.5\%\\\midrule
+\G{s12_srcboot.tex}
+\end{tabular}\end{table}
+\reading{Only the test-informed LOTUS has an interval above zero against the linear probe. The selection-free gains over the probe (about $+0.035$) are compatible with zero at the source level, and every frozen variant is level with the probe fused with the same text. The robust advantages are calibration and promise keeping (Tables 3 and 7 of the paper), not accuracy.}
+
+\textbf{Refinements fixed before the run.} Six refinements of LOTUS, each targeting a measured failure: (i)~class-by-source balanced sampling (each class equal, each source equal within a class), since Bangladesh Eye supplies two thirds of training glaucoma; (ii)~out-of-source stacking, $z=a\,\mathcal{R}(\bar z_{\mathrm{heads}})+c\,\mathcal{R}(z_{\mathrm{text}})+b$ with $a,c\in\mathbb{R}$, $b\in\mathbb{R}^3$ fitted by class-balanced NLL on predictions of the bag head that left out each development image's source (falling back to Eq.~1 when a class has no out-of-source rows); (iii)~(ii) with $a$ and $c$ linear in the spread of the bag heads; (iv)~a bag of heads on the normalised image embedding initialised at the zero-shot classifier (recovered by least squares from the stored zero-shot logits, $R^2=1.00$) with a relative L2 pull $\lambda\in\{0.1,1,10\}$, as in CLAP; (v)~(ii) on the heads of (iv); (vi)~(ii) on the heads of (i). Gate: leave-one-source-out on the published development sources, three seeds, bAcc at least LOTUS $-0.005$ and NLL at most LOTUS. Passing arms were evaluated on the 50 rotations (seed 0) and entered a nested selection with LOTUS.
+
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\caption{Refinements: development gate (left) and 50 rotations (right, seed 0, TS on Cal-A). Higher: rotations where the arm beats LOTUS.}\label{tab:refine}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrlrrrrrrr@{}}\toprule
+& \multicolumn{4}{c}{Development gate} & \multicolumn{7}{c}{Rotations}\\\cmidrule(lr){2-5}\cmidrule(l){6-12}
+Arm & bAcc & NLL & Rec.\,G & Pass & bAcc & Eq-src & Rec.\,G & False G & ECE & Ch\'ak\d{s}u & Higher\\\midrule
+\G{s12_refine.tex}
+\end{tabular}}\end{table}
+\reading{Five arms improved development bAcc by up to 0.028 and NLL by up to 0.097, yet none beat LOTUS over the rotations, and nested selection among them gave 0.778 against 0.788 for LOTUS (higher on 18, lower on 23). The text-anchored head raised recall G (0.741 against 0.708) and Ch\'ak\d{s}u bAcc (0.706 against 0.692) at the cost of more false glaucoma (0.110 against 0.071). Development leave-one-source-out has only two glaucoma sources, so it cannot tell which change survives a new glaucoma source; this repeats Finding 1 for method design.}
 
 \section{Reproducibility}\label{s:repro}
 \sloppy
