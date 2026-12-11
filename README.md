@@ -19,7 +19,7 @@ Code, results and supplementary material for:
 
 - Choosing the configuration in each rotation from development data only (leave-one-source-out; the selection-free estimate) gave balanced accuracy 0.780 against 0.746 for the strongest probe (higher on 39 of 50) and ECE 0.035 against 0.084 (lower on 47 of 50); against the probe fused with the same text it is level in accuracy (+0.003) and better calibrated (0.035 against 0.043).
 - LOTUS itself, an exploratory configuration chosen with held-out results, reached 0.789 over 50 rotations (three seeds; higher than the probe on 43 of 50) and ECE 0.034.
-- Source-level uncertainty (fourteen sources resampled): the selection-free gain over the probe is +0.034 (95% interval -0.003 to 0.072) and +0.001 over the probe fused with the same text; calibration and promise keeping are the robust advantages. On the published split, nested selection picks the initial design (0.815).
+- Source-level uncertainty (fourteen sources resampled): the selection-free gain over the probe is +0.034 (95% interval -0.003 to 0.072) and +0.001 over the probe fused with the same text; calibration and meeting operating targets are the robust advantages. On the published split, nested selection picks the initial design (0.815).
 - Six refinements fixed before the run (class-by-source balanced sampling, out-of-source stacking, a text-anchored head, and combinations) improved development leave-one-source-out scores by up to +0.028 bAcc, but none beat LOTUS over the 50 rotations (Suppl. S12).
 - Validation barely ranks fine-tuned models at unseen sources (Spearman 0.05); development-tuned risk, conformal and specificity targets break at new sources; glaucoma is the weakest class.
 - Leave-one-source-out thresholds kept a 10% risk target on 42 of 50 rotations instead of 19.
@@ -146,10 +146,11 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 | Rotation ablation, seeds, glaucoma-source and region analyses (Table 4, Fig. 3; Suppl. S6) | `experiments/revision_runs.py` | `results/revision/` |
 | Selection without held-out data, input versus recipe, prior correction over rotations, screening thresholds (Sec. 5; Suppl. S6) | `experiments/extra_runs.py` | `results/extra/` |
 | Shift-aware reference (Fig. 5; Suppl. S8) | `experiments/revision_runs.py certify` | `results/revision/certify_no_projection/` |
-| Camera-ready figures: glaucoma site support (Fig. 3), promises on unseen sources (Fig. 5) | `paper/latex/make_figs_camera.py` | `paper/latex/figures/{glaucoma,promises}.pdf` |
+| Camera-ready figures: glaucoma site support (Fig. 3), operating targets on unseen sources (Fig. 5) | `paper/latex/make_figs_camera.py` | `paper/latex/figures/{glaucoma,promises}.pdf` |
 | Review response: institution-tied rotations, full-scope protocol (Suppl. S13) | `experiments/institution.py`, `experiments/institution_summary.py` | `results/institution/` |
 | Acquisition and framing shortcut audit, published split without FIVES (Suppl. S13) | `experiments/framing_audit.py` | `results/framing/` |
 | External glaucoma cohorts ORIGA, Drishti-GS1, LAG (Sec. 6.6; protocol `docs/protocol_external_glaucoma.md`) | `experiments/external_glaucoma.py` | `results/external_glaucoma/` |
+| More glaucoma sources in development (LAG, ORIGA); DG objectives on frozen MedSigLIP (Suppl. S13) | `experiments/review3.py`, `experiments/institution_summary.py review3` | `results/review3/` |
 | Per-source, disease-level and scope tables, risk-coverage curves (Suppl. S4, S5) | `experiments/review_tables.py` | `results/lotus/review/` |
 | Development ablation and design search (Suppl. S8) | `experiments/strata_gate*.py`, `experiments/rptoken.py` | `results/strata/` |
 | Label-scope analysis | `experiments/scope.py` | `results/scope/` |

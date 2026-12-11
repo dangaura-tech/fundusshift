@@ -327,10 +327,10 @@ Method & Other half & Test & Ch\'ak\d{s}u & Other half & Test & Ch\'ak\d{s}u & O
 \G{s5_halving.tex}
 \end{tabular}}
 \end{table}
-\reading{On the other half of Cal-B, the promises hold almost exactly; on test and Ch\'ak\d{s}u they fail. The failure therefore comes from the new sources, not from a small calibration set.}
+\reading{On the other half of Cal-B, the targets hold almost exactly; on test and Ch\'ak\d{s}u they fail. The failure therefore comes from the new sources, not from a small calibration set.}
 
 \begin{table}[htbp]
-\caption{LOTUS's promises per unseen source on the published split (TS; thresholds fitted on Cal-B): coverage and risk at the thresholds for 80\% and 90\% coverage and at the SGR threshold for risk $\le$ 10\%, and whether that risk target held.}\label{tab:persrcops}\centering\scriptsize
+\caption{LOTUS's operating targets per unseen source on the published split (TS; thresholds fitted on Cal-B): coverage and risk at the thresholds for 80\% and 90\% coverage and at the SGR threshold for risk $\le$ 10\%, and whether that risk target held.}\label{tab:persrcops}\centering\scriptsize
 \begin{tabular}{@{}lrrrrrrl@{}}
 \toprule
 & \multicolumn{2}{c}{Cov 80} & \multicolumn{2}{c}{Cov 90} & \multicolumn{2}{c}{Risk 10} & \\
@@ -339,7 +339,7 @@ Source & Cov. & Risk & Cov. & Risk & Cov. & Risk & Held\\
 \G{s5_persource_ops.tex}
 \end{tabular}
 \end{table}
-\reading{The pooled risk target held (0.086), but per source it held on three of seven test sources (PALM, PAPILA, Paraguay) and on Ch\'ak\d{s}u, and failed on AFIO, FIVES, HRF and HYGD. A pooled guarantee is not a per-site guarantee, and neither is distribution-free under source shift; a deployment site must check its own promises (Table~\ref{tab:target}).}
+\reading{The pooled risk target held (0.086), but per source it held on three of seven test sources (PALM, PAPILA, Paraguay) and on Ch\'ak\d{s}u, and failed on AFIO, FIVES, HRF and HYGD. A pooled guarantee is not a per-site guarantee, and neither is distribution-free under source shift; a deployment site must check its own operating targets (Table~\ref{tab:target}).}
 
 \clearpage
 {\scriptsize
@@ -786,7 +786,7 @@ Arm & bAcc & Scope-aware bAcc & ECE & Recall G & N$\to$G, DR-only & N$\to$G, ful
 \end{tabular}
 \end{table}
 \begin{table}[h]
-\caption{Summary of the promise results shown in Fig.~5 of the paper, LOTUS after TS, with the normal certificate. Left: threshold for 80\% coverage. Middle: selective guaranteed risk (SGR, $\delta=0.05$) threshold for risk $\le$ 10\%, with the rotations where test risk held and the rate of disease images answered normal (FR). Right: LAC coverage at nominal 0.90.}\label{tab:certsum}
+\caption{Summary of the operating-target results shown in Fig.~5 of the paper, LOTUS after TS, with the normal certificate. Left: threshold for 80\% coverage. Middle: selective guaranteed risk (SGR, $\delta=0.05$) threshold for risk $\le$ 10\%, with the rotations where test risk held and the rate of disease images answered normal (FR). Right: LAC coverage at nominal 0.90.}\label{tab:certsum}
 \centering\scriptsize\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
@@ -809,7 +809,7 @@ Fitted on & Target & Test cov. & Test risk & Held & FR & G$\to$N & Ch\'ak\d{s}u 
 \midrule\endhead
 \G{s8_cert.tex}
 \end{longtable}}
-\reading{Label scope over-calls glaucoma at new sources. The shift-aware reference keeps coverage and risk promises far more often; risk at matched coverage is identical for both, so the arms differ only in where the threshold sits.}
+\reading{Label scope over-calls glaucoma at new sources. The shift-aware reference meets coverage and risk targets far more often; risk at matched coverage is identical for both, so the arms differ only in where the threshold sits.}
 
 \section{Statistical Comparisons}\label{s:stat}
 {\scriptsize
@@ -901,7 +901,7 @@ D1--D4: recall D by ICDR grade on Messidor-2 (mild DR is the hard grade for ever
 $^*$From \texttt{experiments/review\_baselines.py}: the linear probe of the rotations (class-weighted cross-entropy on pooled features), refit on the published split with seeds 0--2, alone and fused 1/2 + 1/2 with the same text scores as LOTUS; same TS and evaluation; LAC and FD were not computed for them. This probe reaches bAcc 0.791 on the published test split. It has the recipe of the class-weighted cross-entropy probe of S3 (0.778 there) but other seeds (0, 1000, 2000 against 0, 1, 2), so the gap is seed variance of best-epoch selection; both are above the validation-selected linear-probe representative (0.728, Table~5 of the paper). Paired bootstrap intervals use seed-averaged probabilities, so they need not equal differences of the seed-mean bAcc in the table.
 
 \textbf{Is G1020 learnable at all?} As a diagnostic (no model of the paper is changed), a logistic regression on the same frozen MedSigLIP tokens was trained and tested within each cohort by 5-fold cross-validation (5 repetitions, three regularization strengths; \texttt{experiments/external\_learnability.py}). Messidor-2 DR vs normal reached AUROC 0.89--0.93; G1020 glaucoma vs non-glaucoma reached 0.46--0.47. G1020's labels are therefore not recoverable from these image features even with in-cohort training; on inspection its non-glaucoma class includes eyes with other retinal findings, which explains the many DR predictions. G1020 is a test of label definition rather than of glaucoma transfer, and glaucoma transfer to non-Asian populations remains untested.
-\reading{DR transfers in ranking and calibration but not in decisions: normals are over-called, as glaucoma (14\% of all images predicted G) or DR, and coverage and LAC promises fail as at the test sources. The plain probe ranks DR as well as LOTUS but is worse calibrated; fused with text it matches LOTUS on Messidor-2.}
+\reading{DR transfers in ranking and calibration but not in decisions: normals are over-called, as glaucoma (14\% of all images predicted G) or DR, and coverage and LAC targets are missed as at the test sources. The plain probe ranks DR as well as LOTUS but is worse calibrated; fused with text it matches LOTUS on Messidor-2.}
 
 \textbf{Label-free site standardization (negative).} Rules written before the run (\texttt{docs/protocol\_site\_adapt.md}; \texttt{experiments/site\_adapt.py}): token features of each site standardized with that site's own mean and std, from its images and no labels (the frozen-feature analogue of AdaBN), either at unseen sites only (heads unchanged) or at every source (heads refit). Adoption required higher mean bAcc than LOTUS on at least 30 of 50 rotations. Over the 50 rotations (seed 0), bAcc fell from 0.788 to 0.685 (unseen sites only) and 0.692 (every source), lower on all 50; recall G fell from 0.708 to 0.394 and 0.442; ECE after TS was 0.055 and 0.034 (LOTUS 0.034). Neither variant is adopted. On the external cohorts (exploratory; seen before the idea) it raised Messidor-2 bAcc to 0.737 and 0.718 at unchanged AUROC (0.82), a shift of the decision bias rather than of the ranking, and left G1020 at chance (AUROC 0.50). A site's own mean carries its class mix, so standardizing it away removes disease signal, as the between-site projection did.
 
@@ -914,7 +914,7 @@ From \texttt{experiments/sourcewise.py}, CPU only: LOTUS is refit on each of the
 Source & $n$ & bAcc & ECE raw & ECE TS & ECE oracle & Brier & Cov. & Risk & LAC\\\midrule
 \G{s11_src.tex}
 \end{tabular}\end{table}
-\reading{Pooled promises hide per-site failures. Mean coverage at the 80\% target ranged from 0.43 (PAPILA) to 0.87 (IDRiD) and fell short at ten of fourteen sources, and risk at that threshold ranged from 0.02 (SUSTech-SYSU) to 0.48 (AFIO); LAC coverage ranged from 0.55 to 0.96. TS on Cal-A improved ECE at eleven of fourteen sources but made AFIO, HRF and IDRiD worse (AFIO 0.160 to 0.307). An oracle TS on each source's own labels lowered ECE everywhere (0.013--0.185), so part of the miscalibration is a site-specific temperature that development data cannot supply, and the rest (AFIO, HRF, PALM above 0.09 even with the oracle) is error in the ranking itself. Pooled coverage or risk results are therefore no evidence of safety at an individual new site.}
+\reading{Pooled targets hide per-site failures. Mean coverage at the 80\% target ranged from 0.43 (PAPILA) to 0.87 (IDRiD) and fell short at ten of fourteen sources, and risk at that threshold ranged from 0.02 (SUSTech-SYSU) to 0.48 (AFIO); LAC coverage ranged from 0.55 to 0.96. TS on Cal-A improved ECE at eleven of fourteen sources but made AFIO, HRF and IDRiD worse (AFIO 0.160 to 0.307). An oracle TS on each source's own labels lowered ECE everywhere (0.013--0.185), so part of the miscalibration is a site-specific temperature that development data cannot supply, and the rest (AFIO, HRF, PALM above 0.09 even with the oracle) is error in the ranking itself. Pooled coverage or risk results are therefore no evidence of safety at an individual new site.}
 
 \textbf{Label-protocol sensitivity.} Two stricter protocols, chosen from the label audit (S1) before the run, change only the development side: dropping every normal image from a source that graded DR only (\texttt{normal\_scope = dr\_only}: DDR, DeepDRiD, IDRiD, Jichi, SUSTech-SYSU, Paraguay when on the development side), and dropping the glaucoma images of Bangladesh Eye, whose glaucoma standard is unreported. Each is scored as usual, with scope-aware bAcc (a DR-only normal predicted G is not counted wrong) and on full-scope test sources only.
 
@@ -958,7 +958,7 @@ Arm & Dev & Test bAcc & Eq-src & ECE TS & Rec.\,G & Ch\'ak\d{s}u\\\midrule
 Contrast & Difference & 2.5\% & 97.5\%\\\midrule
 \G{s12_srcboot.tex}
 \end{tabular}\end{table}
-\reading{Only the test-informed LOTUS has an interval above zero against the linear probe. The selection-free gains over the probe (about $+0.035$) are compatible with zero at the source level, and every frozen variant is level with the probe fused with the same text. The advantages that hold up are calibration and promise keeping (Table~3 and Fig.~5 of the paper), not accuracy.}
+\reading{Only the test-informed LOTUS has an interval above zero against the linear probe. The selection-free gains over the probe (about $+0.035$) are compatible with zero at the source level, and every frozen variant is level with the probe fused with the same text. The advantages that hold up are calibration and meeting operating targets (Table~3 and Fig.~5 of the paper), not accuracy.}
 
 \textbf{Refinements fixed before the run.} Six refinements of LOTUS, each targeting a measured failure: (i)~class-by-source balanced sampling (each class equal, each source equal within a class), since Bangladesh Eye supplies two thirds of training glaucoma; (ii)~out-of-source stacking, $z=a\,\mathcal{R}(\bar z_{\mathrm{heads}})+c\,\mathcal{R}(z_{\mathrm{text}})+b$ with $a,c\in\mathbb{R}$, $b\in\mathbb{R}^3$ fitted by class-balanced NLL on predictions of the bag head that left out each development image's source (falling back to Eq.~1 when a class has no out-of-source rows); (iii)~(ii) with $a$ and $c$ linear in the spread of the bag heads; (iv)~a bag of heads on the normalised image embedding initialised at the zero-shot classifier (recovered by least squares from the stored zero-shot logits, $R^2=1.00$) with a relative L2 pull $\lambda\in\{0.1,1,10\}$, as in CLAP; (v)~(ii) on the heads of (iv); (vi)~(ii) on the heads of (i). Gate: leave-one-source-out on the published development sources, three seeds, bAcc at least LOTUS $-0.005$ and NLL at most LOTUS. Passing arms were evaluated on the 50 rotations (seed 0) and entered a nested selection with LOTUS.
 
@@ -1027,7 +1027,37 @@ Cohort & Model & AUROC $p$(G) & AUROC $1-p$(N) & Rec.~G & Rec.~N & Pred.~D & ECE
 \end{table}
 \reading{Glaucoma transfers to cohorts the models never saw: LOTUS reached AUROC 0.89 on Drishti-GS1, 0.87 on LAG and 0.77 on ORIGA, below the within-cohort levels (0.89, 0.97, 0.83). It was not more discriminative than the linear probe (0.83, 0.86, 0.77) or the probe with text, but it was better calibrated than both probes on LAG and ORIGA (zero-shot was lower still on ORIGA). For LOTUS, the Cal-B threshold for 90\% specificity gave only 41--69\% specificity on the cohorts, the same over-calling of glaucoma as on the test sources, and up to 15\% of images were called DR. These cohorts are Asian, so glaucoma transfer to other populations remains untested.}
 
+\subsection{More glaucoma sources on the development side}
+Glaucoma enters development through only Bangladesh Eye and GRAPE. We kept the published split fixed for comparability and tested instead what more glaucoma sites would give: LAG, and LAG with ORIGA (normals and glaucoma, both assessed for glaucoma), were added to the development side of every partition (random 90/10 train/validation; calibration and test unchanged) and LOTUS was retrained (\texttt{experiments/review3.py aug}, rules written before the run).
+\begin{table}[htbp]
+\caption{LOTUS with external glaucoma cohorts added to development, 50 rotations (seed $k$) and published split (Pub., three seeds). Ch.: Ch\'ak\d{s}u; FS: full-scope bAcc; Drishti and ORIGA: AUROC of $p(\mathrm{G})$ on cohorts not used for training. Last column: change in rotation bAcc and rotations improved.}\label{tab:aug}\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrl@{}}
+\toprule
+Development side & bAcc & Eq-src & Rec.~G & ECE & Ch.~bAcc & Ch.~Rec.~G & FS & Drishti & ORIGA & Pub.~bAcc & $\Delta$bAcc\\
+\midrule
+\G{s13_aug.tex}
+\end{tabular}}
+\end{table}
+\reading{Adding about 5,500 glaucoma-assessed images from two clinical cohorts helped only a little: rotation bAcc rose by 0.008 (36 of 50), external glaucoma AUROC by about 0.02, and recall G on the test sources did not move; on Ch\'ak\d{s}u the models became more specific and less sensitive. More images from a few additional sites do not close the glaucoma gap; label standards that differ between sites (Sect.~\ref{s:data}) are a likely limit.}
+
+\subsection{Domain generalization on the same encoder}
+The DG baselines of the paper ran on ConvNeXt-T, so their gap to LOTUS mixes method and encoder. We trained ERM, Group DRO (groups: development sources) and CORAL (covariance alignment of the hidden layer across sources) on a one-hidden-layer MLP over the frozen MedSigLIP image embedding, class-balanced, epoch chosen by validation bAcc (\texttt{experiments/review3.py dg}).
+\begin{table}[htbp]
+\caption{DG objectives on frozen MedSigLIP features, 50 rotations (seed $k$) and published split (three seeds). FS: full-scope bAcc. $\Delta$: LOTUS minus row in rotation bAcc (rotations where LOTUS is higher) and source-cluster bootstrap of the equal-source difference. For reference, the MedSigLIP linear probe reached 0.745 and LOTUS 0.788 over the same rotations.}\label{tab:dgsame}\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrll@{}}
+\toprule
+& \multicolumn{7}{c}{Rotations} & \multicolumn{2}{c}{Published} & & \\
+\cmidrule(lr){2-8}\cmidrule(lr){9-10}
+Objective & bAcc & Eq-src & Rec.~G & ECE & Risk & LAC & FS & bAcc & Eq-src & $\Delta$bAcc & $\Delta$Eq-src [95\% CI]\\
+\midrule
+\G{s13_dg.tex}
+\end{tabular}}
+\end{table}
+\reading{On the same encoder, Group DRO was the strongest trained alternative: 0.766 over the rotations, above the linear probe (0.745) and the ERM head (0.740), and 0.820 on the published split, against 0.707 on ConvNeXt-T. Part of the DG gap in the paper is therefore an encoder effect. LOTUS stayed ahead (+0.023, 35 of 50; interval $-0.004$ to $0.059$) and was better calibrated (ECE 0.034 against 0.066); CORAL did not help.}
+
 \section{Reproducibility}\label{s:repro}
 \sloppy
-Code, saved result tables and this document are archived at \url{https://doi.org/10.5281/zenodo.23911966} (GitHub: \url{https://github.com/dangaura-tech/fundusshift}). The README maps each result to its script and table file. LOTUS and its ablation over the rotations and regions are produced by \texttt{experiments/revision\_runs.py} (saved in \texttt{results/revision}); its published-split evaluation and paired tests by \texttt{experiments/lotus\_eval.py}, its rotation promises by \texttt{experiments/lotus\_rotation.py}, the external cohorts by \texttt{experiments/external.py}, and its per-source and disease-level tables by \texttt{experiments/review\_tables.py} (saved in \texttt{results/lotus}). The evaluation protocol, including the selection rules written before each later attempt, is \texttt{docs/protocol.md}. The benchmark (images under their source licences, split table, leakage groups and duplicate lists) is public at \url{https://huggingface.co/datasets/le-dang1haha/FundusShift}; its \texttt{metadata/splits\_final.csv} is the exact split used here.
+Code, saved result tables and this document are archived at \url{https://doi.org/10.5281/zenodo.23911966} (GitHub: \url{https://github.com/dangaura-tech/fundusshift}). The README maps each result to its script and table file. LOTUS and its ablation over the rotations and regions are produced by \texttt{experiments/revision\_runs.py} (saved in \texttt{results/revision}); its published-split evaluation and paired tests by \texttt{experiments/lotus\_eval.py}, its rotation operating targets by \texttt{experiments/lotus\_rotation.py}, the external cohorts by \texttt{experiments/external.py}, and its per-source and disease-level tables by \texttt{experiments/review\_tables.py} (saved in \texttt{results/lotus}). The evaluation protocol, including the selection rules written before each later attempt, is \texttt{docs/protocol.md}. The benchmark (images under their source licences, split table, leakage groups and duplicate lists) is public at \url{https://huggingface.co/datasets/le-dang1haha/FundusShift}; its \texttt{metadata/splits\_final.csv} is the exact split used here.
 \end{document}

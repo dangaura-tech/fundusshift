@@ -96,3 +96,36 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def review3():
+    """Suppl. S13 tables for experiments.review3 (aug, dg)."""
+    a = pd.concat([pd.read_csv(f) for f in glob.glob("results/review3/aug_w*.csv")])
+    d = pd.concat([pd.read_csv(f) for f in glob.glob("results/review3/dg_w*.csv")])
+    o = pd.concat([pd.read_csv(f) for f in glob.glob("results/institution/rotation_w*.csv")])
+    o = o[o.protocol == "orig"]
+    rows = []
+    base = a[(a.split > 0) & (a.added == "none")].set_index("split").sort_index()
+    for add, lab in [("none", "LOTUS (published development side)"), ("lag", "+ LAG"), ("lag+origa", "+ LAG + ORIGA")]:
+        r = a[(a.split > 0) & (a.added == add)].set_index("split").sort_index()
+        pub = a[(a.split == 0) & (a.added == add)]
+        dd = r.test_bacc - base.test_bacc
+        tail = "--" if add == "none" else f"{dd.mean():+.3f} ({int((dd > 0).sum())}/50)"
+        rows.append([lab, *[f3(r[c].mean()) for c in ["test_bacc", "test_bacc_source_equal", "recall_G", "ece_ts", "chaksu_bacc", "chaksu_recall_G", "fs_bacc", "auroc_drishti_gs1", "auroc_origa"]], f3(pub.test_bacc.mean()), tail])
+    write("s13_aug.tex", rows)
+    rows, summ = [], []
+    L = o[o.arm == "L0"].set_index("split").sort_index()
+    for m, lab in [("erm", "ERM (MLP)"), ("groupdro", "Group DRO (MLP)"), ("coral", "CORAL (MLP)")]:
+        r = d[(d.split > 0) & (d.method == m)].set_index("split").sort_index()
+        pub = d[(d.split == 0) & (d.method == m)]
+        est, lo, hi, nu = cluster_boot(per_unit(L.reset_index(), False), per_unit(r.reset_index(), False))
+        dd = L.test_bacc - r.test_bacc
+        rows.append([lab, *[f3(r[c].mean()) for c in ["test_bacc", "test_bacc_source_equal", "recall_G", "ece_ts", "risk_test", "lac_test", "fs_bacc"]], f3(pub.test_bacc.mean()), f3(pub.test_bacc_source_equal.mean()),
+                     f"{dd.mean():+.3f} ({int((dd > 0).sum())}/50)", f"{est:+.3f} [{lo:+.3f}, {hi:+.3f}]"])
+        summ.append(dict(method=m, d=dd.mean(), wins=int((dd > 0).sum()), d_eq=est, lo=lo, hi=hi))
+    write("s13_dg.tex", rows)
+    print(pd.DataFrame(summ).round(3).to_string())
+
+
+if __name__ == "__main__" and len(__import__("sys").argv) > 1 and __import__("sys").argv[1] == "review3":
+    review3()
