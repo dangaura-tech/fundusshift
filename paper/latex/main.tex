@@ -44,7 +44,7 @@ Throughout, a \emph{promise} means a target that a model's thresholds are set to
 
 
 \section{Related Work}
-\textbf{Domain generalization.} DRGen~\cite{drgen} and GDRNet~\cite{gdrnet} address DR grading at unseen domains; we cover DR and glaucoma and measure reliability as well as accuracy. DomainBed and WILDS showed that model selection and realistic splits are decisive~\cite{domainbed,wilds}; we follow them and include Group DRO~\cite{groupdro}, CORAL~\cite{coral} and SWAD~\cite{swad}.
+\textbf{Domain generalization.} DRGen~\cite{drgen} and GDRNet~\cite{gdrnet} address DR grading at unseen domains; we cover DR and glaucoma and measure reliability as well as accuracy. Following DomainBed and WILDS~\cite{domainbed,wilds}, we stress model selection and realistic splits and include Group DRO~\cite{groupdro}, CORAL~\cite{coral} and SWAD~\cite{swad}.
 
 \textbf{Foundation and vision-language models.} We test retinal and medical encoders~\cite{retfound,flair,biomedclip,medgemma}, general ones~\cite{dinov2,siglip}, prompt learning~\cite{coop}, adapters~\cite{tip}, weight interpolation~\cite{wiseft} and multimodal LLMs~\cite{fundusr1}. Linear probing can beat fine-tuning out of distribution~\cite{lpft}, and we ask whether the same holds for reliability. Heavier heads such as RPAttn~\cite{rpattn} help within a dataset; whether they transfer is less clear.
 
@@ -102,32 +102,61 @@ Setting & Encoders and options & Configs & Runs & Selection\\
 
 \textbf{Finding 2: Reliability does not transfer.} Over 50 rotations and eight probe configurations (400 runs; Fig.~\ref{fig:rot}, right; \sups{6}), validation exceeded test in 98\% of runs, risk at the threshold for 80\% coverage exceeded its internal estimate in 89\%, and coverage of 90\% least-ambiguous (LAC) conformal sets~\cite{lac} fell below its internal estimate in 85\%. For the MedSigLIP linear probe, risk rose from 0.042 to 0.134 and LAC coverage fell from 0.901 to 0.769. On held-back halves of Cal-B the promises do hold, so the problem is the new sources and not a small calibration set (\sups{5}). TS can worsen an already calibrated model (linear probe: 0.024 to 0.079; \sups{3}), and a class-prior predictor reaches ECE 0.063, so ECE must be read with accuracy.
 
-\textbf{Finding 3: Glaucoma is the weakest link.} Averaged over test sources, pairwise AUROC was 0.90--0.95 for N--D and D--G across the main representatives, but only 0.64--0.75 for N--G (\sups{6}). The problem lies in the shift more than in the images themselves. A logistic regression on frozen features (mean over nine encoders) reached a much higher bAcc when trained within each target source, by cross-validation, than when trained on development data (Ch\'ak\d{s}u 0.718 against 0.352, PAPILA 0.757 against 0.394, FIVES 0.857 against 0.581; \sups{6}), although AFIO stays low even within source (0.635). This is a reference point, not a bound. More glaucoma sites seem to help: over the rotations, recall G of the MedSigLIP linear probe rose from 0.468 with two glaucoma sources on the development side to 0.674 with four (LOTUS: 0.614 to 0.723).
+\textbf{Finding 3: Glaucoma is the weakest link.} Pairwise AUROC was 0.90--0.95 for N--D and D--G but only 0.64--0.75 for N--G (\sups{6}). The problem lies in the shift more than in the images themselves (Fig.~\ref{fig:glauc}a). On the same test images, a logistic regression on frozen features reached a much higher bAcc when trained within the target source than when trained on development data (Ch\'ak\d{s}u 0.718 against 0.352; \sups{6}), a reference rather than a bound. More glaucoma sites help most (Fig.~\ref{fig:glauc}b): recall G of the linear probe rose from 0.468 with two glaucoma sources on the development side to 0.674 with four (LOTUS: 0.614 to 0.723).
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.9\textwidth]{figures/glaucoma.pdf}
+\caption{Glaucoma needs site support. (a)~bAcc of a logistic regression on frozen features (mean over nine encoders) on each test source, trained on development data or within that source by cross-validation. (b)~Test recall G over the rotations, grouped by the number of glaucoma sources on the development side (rotations in brackets; the one rotation with six is omitted); dots: rotations, lines: means over three seeds.}\label{fig:glauc}
+\end{figure}
 
 
-\textbf{Finding 4: There is no cheap fix.} DG losses did not close the gap. On ConvNeXt-T, Group DRO, CORAL and SWAD reached 0.707, 0.676 and 0.672 on test. Prompt-learning and adapter models (0.48--0.50) fell below plain zero-shot (0.709). Test-time adaptation~\cite{tent,t3a} gave no stable gain, label-free prior estimation~\cite{saerens} was unstable (linear probe 0.835, zero-shot 0.635; LOTUS over rotations 0.732; \sups{9}), and per-site feature standardization cut LOTUS to 0.685--0.692 (\sups{10}). The multimodal LLMs did worst of all (best: Fundus-R1~\cite{fundusr1}, 0.576).
+\textbf{Finding 4: There is no cheap fix.} On ConvNeXt-T, Group DRO, CORAL and SWAD reached only 0.707, 0.676 and 0.672 on test, and prompt-learning and adapter models (0.48--0.50) fell below zero-shot (0.709). Test-time adaptation~\cite{tent,t3a} gave no stable gain, label-free prior estimation~\cite{saerens} was unstable (\sups{9}), and per-site standardization hurt LOTUS (\sups{10}). The multimodal LLMs did worst of all (best: Fundus-R1~\cite{fundusr1}, 0.576).
 
 \section{LOTUS}\label{sec:lotus}
 \begin{figure}[tb]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[font=\footnotesize,>={Stealth[length=1.6mm]},
- b/.style={draw,rounded corners=1.5pt,minimum height=8mm,inner sep=3pt,align=center,fill=#1},b/.default=white]
-\node[b=gray!12] (i) {Fundus\\image $x$};
-\node[b=gray!12,right=5mm of i] (e) {MedSigLIP\\frozen};
-\node[b,right=7mm of e,yshift=8mm] (t) {Mean patch\\token $\bar t(x)$};
-\node[b=blue!10,right=4mm of t] (h) {Linear head $W_s$\\trained without\\source $s$};
-\node[b=blue!10,right=4mm of h] (a) {Rescale;\\mean over\\$S$ heads};
-\node[b,right=7mm of e,yshift=-9mm,minimum width=20mm] (v) {Image\\embedding};
-\node[b=orange!15,right=4mm of v,minimum width=39mm] (p) {Similarity to three prompt\\banks; rescale; mean};
-\node[circle,draw,inner sep=1pt,right=4mm of a,yshift=-8.5mm] (f) {$\tfrac12{+}\tfrac12$};
-\node[b=gray!12,right=4mm of f] (o) {TS on\\Cal-A};
-\node[b=gray!12,right=3mm of o] (y) {N, D, G};
-\draw[->] (i)--(e); \draw[->] (e.east)--++(2mm,0)|-(t.west); \draw[->] (e.east)--++(2mm,0)|-(v.west);
-\draw[->] (t)--(h); \draw[->] (h)--(a); \draw[->] (v)--(p);
-\draw[->] (a.east)-|(f.north); \draw[->] (p.east)-|(f.south); \draw[->] (f)--(o); \draw[->] (o)--(y);
+ frz/.style={draw=gray!70,rounded corners=2pt,minimum height=9mm,inner sep=3pt,align=center,fill=gray!10},
+ trn/.style={draw=blue!60!black,rounded corners=2pt,minimum height=9mm,inner sep=3pt,align=center,fill=blue!8},
+ txt/.style={draw=orange!70!black,rounded corners=2pt,minimum height=9mm,inner sep=3pt,align=center,fill=orange!10},
+ op/.style={draw=gray!70,rounded corners=2pt,minimum height=9mm,inner sep=3pt,align=center,fill=white}]
+% fundus icon
+\shade[inner color=orange!55!red!70,outer color=red!45!black] (0,0) circle (5.5mm);
+\fill[yellow!70!orange,opacity=.9] (0.22,0.05) circle (1.3mm);
+\draw[red!30!black,line width=.35pt] (0.22,0.05) .. controls (-0.05,0.3) .. (-0.4,0.35) (0.22,0.05) .. controls (-0.05,-0.2) .. (-0.42,-0.3);
+\node[font=\scriptsize,below=5.5mm] at (0,0) {image $x$};
+\coordinate (i) at (0.6,0);
+\node[frz,right=5mm of i,minimum height=14mm] (e) {MedSigLIP\\encoder\\[1pt]{\scriptsize frozen}};
+% token branch
+\node[op,right=8mm of e,yshift=9mm] (t) {mean patch\\token $\bar t(x)$};
+\node[trn,right=6mm of t,xshift=3.2mm,yshift=1.6mm] (h3) {\phantom{head $W_s$, trained}\\\phantom{without source $s$}};
+\node[trn,right=6mm of t,xshift=1.6mm,yshift=.8mm] (h2) {\phantom{head $W_s$, trained}\\\phantom{without source $s$}};
+\node[trn,right=6mm of t] (h1) {head $W_s$, trained\\without source $s$};
+\node[font=\scriptsize,blue!50!black,above=0pt of h3.north east,anchor=south east] {$s=1,\dots,S$};
+\node[op,right=8mm of h1] (a) {rescale $\mathcal{R}$,\\mean over $S$};
+% text branch
+\node[op,right=8mm of e,yshift=-9mm] (v) {image\\embedding};
+\node[txt,right=6mm of v,minimum width=27mm] (p) {3 prompt banks\\{\scriptsize zero-shot, fixed}};
+\node[op,right=8mm of p,minimum width=17mm] (r) {rescale $\mathcal{R}$,\\mean};
+% fusion
+\node[circle,draw,fill=white,inner sep=1.2pt,right=9mm of a,yshift=-9mm] (f) {$\tfrac12{+}\tfrac12$};
+\node[op,right=5mm of f] (o) {TS\\on Cal-A};
+\node[op,right=4mm of o,fill=gray!10] (y) {N / D / G};
+\draw[->] (i)--(e);
+\draw[->] (e.east)--++(3mm,0)|-(t.west); \draw[->] (e.east)--++(3mm,0)|-(v.west);
+\draw[->] (t)--(h1); \draw[->] (h1)--(a); \draw[->] (v)--(p); \draw[->] (p)--(r);
+\draw[->] (a.east)-|(f.north); \draw[->] (r.east)-|(f.south); \draw[->] (f)--(o); \draw[->] (o)--(y);
+% legend
+\node[trn,minimum height=3mm,minimum width=4mm,inner sep=0pt] (l1) at ($(e.south)+(0,-11mm)$) {};
+\node[right=1pt of l1,font=\scriptsize] (l1t) {trained ($\approx$8k parameters)};
+\node[frz,minimum height=3mm,minimum width=4mm,inner sep=0pt,right=4mm of l1t] (l2) {};
+\node[right=1pt of l2,font=\scriptsize] (l2t) {frozen};
+\node[txt,minimum height=3mm,minimum width=4mm,inner sep=0pt,right=4mm of l2t] (l3) {};
+\node[right=1pt of l3,font=\scriptsize] {fixed text};
 \end{tikzpicture}}
-\caption{LOTUS (Leave-One-source-out Token heads Unified with zero-shot Scores). Only the linear heads are trained, about 8,000 parameters in all; the encoder (about 0.4B parameters) and prompt banks are fixed.}\label{fig:arch}
+\caption{LOTUS (Leave-One-source-out Token heads Unified with zero-shot Scores). Only the $S$ linear heads are trained ($S=7$ on the published split, 1,155 parameters each); the encoder (about 0.4B parameters) and the prompt banks are fixed. No target-source data are used.}\label{fig:arch}
 \end{figure}
 
 LOTUS (Fig.~\ref{fig:arch}) rests on one idea: \emph{when only a few sites support a class, keep the trained part small and do not let any single source dominate.} A linear head on frozen features has little room to memorize how a site looks, bagging over left-out sources keeps any one source from carrying the model, and the text scores use no training data at all.
@@ -149,20 +178,20 @@ With both parts on one scale, the equal weights need no fitting, and no target-s
 \section{Evaluating LOTUS}\label{sec:eval}
 \subsection{Source Rotations}\label{sec:rot}
 \begin{table}[tb]
-\caption{Fifty source rotations, same partitions for all methods, TS on each rotation's Cal-A, one training seed per rotation. Risk: at the threshold for 80\% coverage fitted on Cal-B. LAC: coverage at nominal 0.90. LP: linear probe with class-weighted cross-entropy. Last four columns: LOTUS minus the row, and rotations where LOTUS is better. LOTUS is test-informed; nested selection is not, and in 29 of 50 rotations it chose the LOTUS configuration itself, so the two rows coincide there. LP + text: probe fused with LOTUS's text. Bold: best bAcc, Eq-src, ECE, risk. SigLIP2 and ConvNeXt probes trail by 0.157 and 0.195 (\sups{6}).}\label{tab:rot}
+\caption{Fifty source rotations, same partitions for all methods, TS on each rotation's Cal-A, one training seed per rotation. Rec.~G: recall for glaucoma. Risk: at the threshold for 80\% coverage fitted on Cal-B. LAC: coverage at nominal 0.90. LP: linear probe with class-weighted cross-entropy. Last four columns: LOTUS minus the row, and rotations where LOTUS is better. LOTUS is test-informed; nested selection is not, and in 29 of 50 rotations it chose the LOTUS configuration itself, so the two rows coincide there. LP + text: probe fused with LOTUS's text. Bold: best bAcc, Eq-src, ECE, risk. SigLIP2 and ConvNeXt probes trail by 0.157 and 0.195 (\sups{6}).}\label{tab:rot}
 \centering\scriptsize\setlength{\tabcolsep}{2.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
 \toprule
-& & & \multicolumn{3}{c}{Recall} & & & & \multicolumn{4}{c}{LOTUS minus row}\\
-\cmidrule(lr){4-6}\cmidrule(l){10-13}
-Method & bAcc & Eq-src & N & D & G & ECE & Risk & LAC & $\Delta$bAcc & Higher & $\Delta$ECE & Lower\\
+& & & & & & & \multicolumn{4}{c}{LOTUS minus row}\\
+\cmidrule(l){8-11}
+Method & bAcc & Eq-src & Rec.~G & ECE & Risk & LAC & $\Delta$bAcc & Higher & $\Delta$ECE & Lower\\
 \midrule
 \input{generated/tab_rotation.tex}
 \end{tabular}}
 \end{table}
 
-We retrained LOTUS on each of the 50 partitions (Table~\ref{tab:rot}, Fig.~\ref{fig:rot} left). Seeds changed bAcc by 0.004 and partitions by 0.039 (three-seed mean 0.789); partitions share fourteen sources, so they are not independent replications. Averaged over the rotations in which each source is held out, bAcc ranged from 0.563 (AFIO) to 0.932 (SUSTech-SYSU) (\sups{11}). Chosen without held-out data, the nested model reached 0.780, ahead of the probe on 39 of 50 and level with the probe fused with the same text (+0.003, 30 of 50) but better calibrated (ECE 0.035 against 0.043). Resampling the fourteen sources, the 95\% interval of the equal-source gain is $-0.003$ to $0.072$ against the probe and $-0.008$ to $0.008$ against the probe with text; for LOTUS itself it is $0.007$ to $0.079$ against the probe (\sups{12}). Against the MedSigLIP linear probe, LOTUS gained $+0.043$ bAcc (three seeds, higher on 43 of 50). It was also better calibrated after TS (ECE 0.034 against 0.084; lower on 47 of 50) and, at the 80\%-coverage threshold, had lower risk (0.101 against 0.134) and higher LAC coverage (0.848 against 0.769). Holding out whole regions, LOTUS averaged 0.822 against 0.808 for the probe but was not better calibrated (\sups{6}).
+We retrained LOTUS on each of the 50 partitions (Table~\ref{tab:rot}, Fig.~\ref{fig:rot} left). Seeds changed bAcc by 0.004 and partitions by 0.039 (three-seed mean 0.789); partitions share fourteen sources, so they are not independent replications. Per held-out source, bAcc ranged from 0.563 (AFIO) to 0.932 (SUSTech-SYSU; \sups{11}). Chosen without held-out data, the nested model was level with the probe fused with the same text but better calibrated. Resampling the fourteen sources, the 95\% interval of the equal-source gain is $-0.003$ to $0.072$ against the probe and $-0.008$ to $0.008$ against the probe with text; for LOTUS itself it is $0.007$ to $0.079$ against the probe (\sups{12}). Against the linear probe, LOTUS gained $+0.043$ bAcc over three seeds (higher on 43 of 50), and Table~\ref{tab:rot} shows the gains in calibration, risk and conformal coverage.
 
 \subsection{What Carries the Gain}\label{sec:abl}
 \begin{table}[tb]
@@ -198,7 +227,7 @@ Setting, encoder & Val & bAcc & Eq-src & AUROC & N & D & G & ECE & \shortstack{E
 \end{tabular}}
 \end{table}
 
-On the published split (Table~\ref{tab:main}), LOTUS reached a pooled bAcc of 0.830 and an equal-source bAcc of 0.748, above every representative (nearest: the MedSigLIP 16-shot probe, difference 0.082, 95\% CI 0.067--0.097, Holm-adjusted $p<0.01$; \sups{9}). The advantage comes from balance (recalls 0.832, 0.905, 0.755 for N, D, G): the 16-shot probe trades N (0.555) for G, and fine-tuned and DG models miss G (0.40--0.60). LOTUS led the 16-shot probe on seven of eight test sets, the seven test sources and Ch\'ak\d{s}u (Fig.~\ref{fig:val}, right); on HRF its G recall is zero on 15 glaucoma images. The ranking holds without the single-class sources (0.794 against 0.698--0.772) and on the four sources that assessed normals for glaucoma (0.728 against 0.591--0.689; \sups{4}). On Ch\'ak\d{s}u, which no design or selection step used, LOTUS had the highest bAcc of the representatives (0.695) with recall 0.829 for N and 0.561 for G (specificity for glaucoma 0.866); the initial design reached 0.733 there, trading specificity (0.688) for sensitivity (0.822; \sups{4}).
+On the published split (Table~\ref{tab:main}), LOTUS reached a pooled bAcc of 0.830 and an equal-source bAcc of 0.748, above every representative (nearest: the MedSigLIP 16-shot probe, difference 0.082, 95\% CI 0.067--0.097, Holm-adjusted $p<0.01$; \sups{9}). The advantage comes from balance (recalls 0.832, 0.905, 0.755 for N, D, G): the 16-shot probe trades N (0.555) for G, and fine-tuned and DG models miss G (0.40--0.60). LOTUS led the 16-shot probe on seven of eight test sets, the seven test sources and Ch\'ak\d{s}u (Fig.~\ref{fig:val}, right); on HRF its G recall is zero on 15 glaucoma images. The ranking holds without the single-class sources and on the four sources that assessed normals for glaucoma (\sups{4}). On Ch\'ak\d{s}u, which no design or selection step used, LOTUS had the highest bAcc of the representatives (0.695) with recall 0.829 for N and 0.561 for G (specificity for glaucoma 0.866); the initial design reached 0.733 there, trading specificity (0.688) for sensitivity (0.822; \sups{4}).
 
 \subsection{Calibration and Selective Prediction}\label{sec:rel}
 \begin{table}[tb]
@@ -217,59 +246,47 @@ Method & Cov. & Risk & G$\to$N & D$\to$N & Cov. & Risk & Cov. & Size & Cov. & Ri
 \end{tabular}}
 \end{table}
 
-Raw LOTUS is underconfident, again because averaging shrinks the logits, and TS fixes this (ECE 0.201 to 0.029). After TS, LOTUS had the lowest NLL of all representatives (0.457) and a lower ECE than each, significantly for all but the 16-shot probe and zero-shot (\sups{9}). Per source, ECE averages 0.119 (\sups{4}).
+Raw LOTUS is underconfident, and TS fixes this (ECE 0.201 to 0.029). After TS, LOTUS had the lowest NLL of all representatives (0.457) and a lower ECE than each, significantly for all but the 16-shot probe and zero-shot (\sups{9}). Per source, ECE averages 0.119 (\sups{4}).
 
 In Table~\ref{tab:rel}, the 10\% risk target held on test (0.086) at a coverage of 0.732, against 0.182 and 0.353 for the only two representatives that also kept it (zero-shot and the 16-shot probe); the other five missed it (0.165--0.268). LAC covered 0.883 with 1.14 classes per set, against 1.61 for the 16-shot probe. On Ch\'ak\d{s}u the risk target also held (0.067; \sups{5}), which the initial design missed (0.162). Even so, promises weaken at new sources: the 80\%-coverage threshold accepted 69\% of test images, and 5.4\% of test glaucoma images were accepted as normal (16-shot probe: 1.2\%). Per source, the risk target held on three of seven test sources and on Ch\'ak\d{s}u (\sups{5}). LOTUS makes the reliability problem smaller; it does not make it go away.
 
 \subsection{Keeping Promises with a Shift-Aware Reference}\label{sec:cert}
-\begin{table}[tb]
-\caption{Promises on unseen sources over 50 rotations, LOTUS after TS. Left: threshold for 80\% coverage. Middle: selective guaranteed risk (SGR~\cite{sgr}, $\delta=0.05$) threshold for risk $\le$ 10\%, with the rotations where test risk held and the rate of disease images answered normal (FR). Right: LAC coverage at nominal 0.90.}\label{tab:cert}
-\centering\scriptsize\setlength{\tabcolsep}{2.6pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lrrrrrrrr@{}}
-\toprule
-& \multicolumn{2}{c}{Coverage target .80} & \multicolumn{4}{c}{Risk target .10} & \multicolumn{2}{c}{LAC .90}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(l){8-9}
-Thresholds fitted on & Cov. & Risk & Cov. & Risk & Held & FR & Test & Ch\'ak\d{s}u\\
-\midrule
-\input{generated/tab_cert.tex}
-\end{tabular}}
-\end{table}
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.9\textwidth]{figures/promises.pdf}
+\caption{Promises on unseen sources over 50 rotations, LOTUS after TS, with thresholds fitted on in-distribution Cal-B or on the leave-one-source-out (LOSO) reference. (a)~Test risk at the selective guaranteed risk threshold (SGR~\cite{sgr}, $\delta=0.05$) for risk $\le$ 0.10. (b)~Test coverage at the threshold for 80\% coverage. (c)~LAC coverage at nominal 0.90. Grey lines pair the same rotation. Full values, also with the normal certificate, are in \sups{8}.}\label{fig:cert}
+\end{figure}
 
 In-distribution thresholds over-promise (Finding~2). We therefore fit temperature, thresholds and conformal quantiles on a \emph{leave-one-source-out reference} instead of Cal-B: every development image is scored by a LOTUS fitted without its source, so the reference has already seen what a source shift does. An optional \emph{normal certificate} answers ``normal'' only if $p(\mathrm{N})$ exceeds a threshold that keeps disease answered normal at most 2\% in the reference. Selection rules were written before the run.
 
-With this reference, promises held far more often (Table~\ref{tab:cert}). The 80\% coverage target gave 0.833 against 0.724; LAC coverage was 0.916 against 0.849 on test and 0.897 against 0.724 on Ch\'ak\d{s}u; and the 10\% risk target held on 42 of 50 rotations against 19 (initial design: 44 against 23); still below SGR's nominal 95\%. What improves is where the threshold sits, not how images are ranked: risk at matched coverage is identical for both (0.060, 0.097 and 0.152 at 50, 70 and 90\%), so Cal-B remains the benchmark protocol. The certificate cut disease answered normal to about 4\% (target 2\%). These are frequencies observed over related partitions. They are not distribution-free guarantees for a new site. Per source, 80\% coverage fell short at ten of fourteen sources, so pooled promises do not certify a site (\sups{11}).
+With this reference, promises held far more often (Fig.~\ref{fig:cert}). The 10\% risk target held on 42 of 50 rotations instead of 19 (initial design: 44 against 23), still below SGR's nominal 95\%; mean coverage at the 80\% target was 0.833 instead of 0.724, and LAC coverage on Ch\'ak\d{s}u 0.897 instead of 0.724. Only the threshold moves; risk at matched coverage is identical for both (\sups{8}), so Cal-B remains the benchmark protocol. These are frequencies over related partitions, not distribution-free guarantees. Per source, 80\% coverage fell short at ten of fourteen sources (\sups{11}).
 
 \subsection{External Cohort}\label{sec:ext}
-Under a protocol written before scoring (\sups{10}), we scored Messidor-2~\cite{messidor2} (France; 1,017 N, 727 D, adjudicated grades) with the frozen published-split models; no image is a near copy of a benchmark image, and MedSigLIP's model card lists no Messidor data among its pretraining sets. Its two-class bAcc is not comparable with the test bAcc.
-Table~\ref{tab:ext} gives the results. LOTUS separated DR from normal images (AUROC 0.823; referable DR 0.948), close to the linear probe (0.833) and above the fine-tuned models, and it was better calibrated than every row except zero-shot, which was less accurate. Normals were over-called (14\% predicted G) and promises failed as in Finding~2 (LAC 0.745 at nominal 0.90). The protocol also named G1020 (Germany, glaucoma); its labels were not learnable from these features even by a classifier trained within the cohort, so it cannot test glaucoma transfer (\sups{10}).
+Under a protocol written before scoring (\sups{10}), we scored Messidor-2~\cite{messidor2} (France; 1,017 N, 727 D, adjudicated grades), which shares no near copies with the benchmark and is not listed among MedSigLIP's pretraining sets. Its two-class bAcc is not comparable with the test bAcc.
+Table~\ref{tab:ext} gives the results. LOTUS separated DR from normal images (AUROC 0.823; referable DR 0.948), close to the linear probe and above the fine-tuned models, and was better calibrated than all but the less accurate zero-shot model; its bAcc lead over CE is within the bootstrap interval. Normals were over-called as G (14\%), and LAC coverage fell to 0.745. The protocol also named G1020 (Germany, glaucoma); its labels were not learnable from these features even by a classifier trained within the cohort, so it cannot test glaucoma transfer (\sups{10}).
 
 \begin{table}[tb]
-\caption{Messidor-2 (DR against normal), frozen published-split models, TS from Cal-A, means over three seeds. Ref.: AUROC for referable DR. The bAcc difference between LOTUS and CE lies within the bootstrap interval.}\label{tab:ext}
+\caption{Messidor-2 (DR against normal), frozen published-split models, TS from Cal-A, means over three seeds. Init.: initial design; LP: MedSigLIP linear probe; ZS: zero-shot; CE, DRO: ConvNeXt-T with cross-entropy and Group DRO.}\label{tab:ext}
 \centering\scriptsize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
-Model & AUROC & Ref. & bAcc & ECE\\
+& LOTUS & Init. & LP & LP + text & ZS & CE & DRO\\
 \midrule
-LOTUS & .823 & .948 & .689 & .058\\
-Initial design & .821 & .946 & .707 & .054\\
-MedSigLIP linear probe & .833 & .951 & .665 & .123\\
-Linear probe + text & .808 & .945 & .693 & .068\\
-Zero-shot, MedSigLIP & .747 & .895 & .663 & .031\\
-ConvNeXt-T, CE & .755 & .888 & .677 & .106\\
-ConvNeXt-T, Group DRO & .740 & .870 & .642 & .135\\
+AUROC & .823 & .821 & .833 & .808 & .747 & .755 & .740\\
+bAcc & .689 & .707 & .665 & .693 & .663 & .677 & .642\\
+ECE & .058 & .054 & .123 & .068 & .031 & .106 & .135\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Discussion and Limitations}\label{sec:disc}
-\textbf{Why does low capacity work here?} Fine-tuned models reached 0.85--0.89 on validation but G recall of 0.40--0.44 on test, although their features hold no more site information than frozen ones (site probe 0.91--1.00; \sups{6}); our best explanation is that a small head simply has less capacity to exploit site cues.
+\textbf{Why does low capacity work here?} Fine-tuned models reached 0.85--0.89 on validation but G recall of only 0.40--0.44 on test, though their features hold no more site information than frozen ones (\sups{6}). A small head simply has less room to exploit site cues.
 
 \textbf{Label scope is a hidden shift.} DR-only sources never looked for glaucoma, so some of their normals may have it. Treating such labels as \{N, G\} made the initial design call G more often at new sources (share of fully graded normals predicted G over the rotations: 0.248 to 0.443; \sups{8}), and removing the DR-only normals from training lowered bAcc over the rotations (0.788 to 0.757; \sups{11}).
 
-\textbf{Residual artefact and deployment.} Normals were read as glaucoma more often when the optic disc lay on the left, at all six development sites with normals; mirrored training of the initial design removed the gap but lowered development recall G (0.768 to 0.652; \sups{8}). On the published split, per-source bAcc ranged 0.622--0.919, so any site adopting such a model should check per-class performance locally; 10--100 labelled target images restored mean conformal coverage near 90\% (\sups{7}).
+\textbf{Residual artefact and deployment.} Normals were read as glaucoma more often when the optic disc lay on the left, at all six development sites with normals; mirrored training of the initial design removed the gap but lowered development recall G (0.768 to 0.652; \sups{8}). On the published split, per-source bAcc ranged 0.622--0.919, so sites should check per-class performance locally; 10--100 labelled target images restore conformal coverage (\sups{7}).
 
-\textbf{Limitations and future work.} (1)~Evidence is from public, retrospective collections; Messidor-2 tests DR only, and glaucoma transfer to non-Asian populations awaits a cohort with image-based labels (G1020's were not learnable). (2)~Labels are used as published: glaucoma standards range from clinical work-up to majority-vote grading with suspects (Ch\'ak\d{s}u) and are unreported for Bangladesh Eye, which supplies 925 of 1,395 training G images; in AFIO, every glaucoma image is disc-centred and every DR image macula-centred, so class follows image centring; D pools all grades; test prevalence exceeds screening prevalence (\sups{1}, \sups{8}). (3)~Glaucoma relies on two development sources, all development sources are Asian, and age and sex exist only for PAPILA. (4)~Fine-tuned baselines were run over ten of the 50 rotations (LOTUS higher on all ten; \sups{9}), other DG methods only on the published split, and MedSigLIP itself was not fine-tuned; image-level intervals are conditional on the test sources. (5)~The LOTUS configuration was chosen with held-out results; the nested selections (0.780 over rotations, 0.815 on the published split) are the clean estimates, and the accuracy gain over a linear probe is within source-level uncertainty. LOTUS is a research baseline, not a clinical tool.
+\textbf{Limitations and future work.} (1)~Evidence is from public, retrospective collections, and Messidor-2 tests DR only. (2)~Labels are used as published: glaucoma standards range from clinical work-up to majority-vote grading with suspects (Ch\'ak\d{s}u) and are unreported for Bangladesh Eye, which supplies 925 of 1,395 training G images; in AFIO, every glaucoma image is disc-centred and every DR image macula-centred, so class follows image centring; D pools all grades; test prevalence exceeds screening prevalence (\sups{1}, \sups{8}). (3)~Glaucoma relies on two development sources, all development sources are Asian, and age and sex exist only for PAPILA. (4)~Fine-tuned baselines were run over ten of the 50 rotations (LOTUS higher on all ten; \sups{9}), other DG methods only on the published split, and MedSigLIP itself was not fine-tuned; image-level intervals are conditional on the test sources. (5)~The LOTUS configuration was chosen with held-out results; the nested selections (0.780 over rotations, 0.815 on the published split) are the clean estimates, and the accuracy gain over a linear probe is within source-level uncertainty. LOTUS is a research baseline, not a clinical tool.
 
 \section{Conclusion}
 On unseen fundus sources, validation scores, calibrated probabilities and thresholds tuned during development often do not hold up, and glaucoma, which few sites contribute, is hit hardest. LOTUS applies leave-one-source-out both to training and to its thresholds. Over 50 source rotations it was better calibrated than linear probes and met its risk targets far more often. Its accuracy gains over simple frozen baselines stayed within source-level uncertainty, as did those of five refinements. We expect that closing the glaucoma gap will take more glaucoma sources rather than a cleverer head. Fundus benchmarks should report per source and class, select without test data, and check promises at unseen sources.

@@ -234,7 +234,7 @@ nest = pd.DataFrame([_o.loc[(k, a_)] for k, a_ in _ch.items()]).reset_index(drop
 _b = pd.concat([pd.read_csv(f) for f in _g.glob("results/review_baselines/rotation_w*.csv")])
 lpt = _b[(_b.variant == "lp_text") & (_b.split > 0)].sort_values("split")
 series = [("LOTUS", lr), ("LOTUS, nested selection", nest), ("MedSigLIP LP + text", lpt), ("MedSigLIP LP", rot[(rot.model == "medsiglip") & (rot.kind == "full_class")].sort_values("split")), ("MedSigLIP 16-shot", rot[(rot.model == "medsiglip") & (rot.kind == "16_shot")].sort_values("split")), ("DINOv2 LP", rot[(rot.model == "dinov2_b14") & (rot.kind == "full_class")].sort_values("split"))]   # SigLIP2 and ConvNeXt probes (+0.157, +0.195 behind LOTUS, 50/50) are in Suppl. S6
-COLS = ["test_bacc", "test_bacc_source_equal", "recall_N", "recall_D", "recall_G", "ece_ts", "risk_test", "lac_test"]
+COLS = ["test_bacc", "test_bacc_source_equal", "recall_G", "ece_ts", "risk_test", "lac_test"]
 means = {n: {c: round(q[c].mean(), 3) for c in COLS} for n, q in series}
 best = {c: (min if c in ("ece_ts", "risk_test") else max)(m_[c] for m_ in means.values()) for c in ["test_bacc", "test_bacc_source_equal", "ece_ts", "risk_test"]}   # bold: best per column (recalls trade off; LAC targets 0.90)
 txt = ""

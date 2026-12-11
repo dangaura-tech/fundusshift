@@ -768,9 +768,21 @@ Arm & bAcc & Scope-aware bAcc & ECE & Recall G & N$\to$G, DR-only & N$\to$G, ful
 \G{s8_scope.tex}
 \end{tabular}
 \end{table}
+\begin{table}[h]
+\caption{Summary of the promise results shown in Fig.~5 of the paper, LOTUS after TS, with the normal certificate. Left: threshold for 80\% coverage. Middle: selective guaranteed risk (SGR, $\delta=0.05$) threshold for risk $\le$ 10\%, with the rotations where test risk held and the rate of disease images answered normal (FR). Right: LAC coverage at nominal 0.90.}\label{tab:certsum}
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Coverage target .80} & \multicolumn{4}{c}{Risk target .10} & \multicolumn{2}{c}{LAC .90}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(l){8-9}
+Thresholds fitted on & Cov. & Risk & Cov. & Risk & Held & FR & Test & Ch\'ak\d{s}u\\
+\midrule
+\input{generated/tab_cert.tex}
+\end{tabular}
+\end{table}
 {\scriptsize
 \begin{longtable}{@{}llrrlrrrr@{}}
-\caption{LOTUS thresholds from Cal-B against the leave-one-source-out reference, 50 rotations, with and without the normal certificate; Held: rotations where test risk stayed at or below 10\%. Cal-B is used whole, as in Table~7 of the paper (same values); the rotation table of the paper (Table~3) fits on one half of Cal-B and reads the other, so its LOTUS values differ in the third decimal.}\label{tab:cert}\\
+\caption{LOTUS thresholds from Cal-B against the leave-one-source-out reference, 50 rotations, with and without the normal certificate; Held: rotations where test risk stayed at or below 10\%. Cal-B is used whole, as in Fig.~5 of the paper and Table~\ref{tab:certsum} (same values); the rotation table of the paper (Table~3) fits on one half of Cal-B and reads the other, so its LOTUS values differ in the third decimal.}\label{tab:cert}\\
 \toprule
 Fitted on & Target & Test cov. & Test risk & Held & FR & G$\to$N & Ch\'ak\d{s}u cov. & Ch\'ak\d{s}u risk\\
 \midrule\endfirsthead
@@ -929,7 +941,7 @@ Arm & Dev & Test bAcc & Eq-src & ECE TS & Rec.\,G & Ch\'ak\d{s}u\\\midrule
 Contrast & Difference & 2.5\% & 97.5\%\\\midrule
 \G{s12_srcboot.tex}
 \end{tabular}\end{table}
-\reading{Only the test-informed LOTUS has an interval above zero against the linear probe. The selection-free gains over the probe (about $+0.035$) are compatible with zero at the source level, and every frozen variant is level with the probe fused with the same text. The advantages that hold up are calibration and promise keeping (Tables 3 and 7 of the paper), not accuracy.}
+\reading{Only the test-informed LOTUS has an interval above zero against the linear probe. The selection-free gains over the probe (about $+0.035$) are compatible with zero at the source level, and every frozen variant is level with the probe fused with the same text. The advantages that hold up are calibration and promise keeping (Table~3 and Fig.~5 of the paper), not accuracy.}
 
 \textbf{Refinements fixed before the run.} Six refinements of LOTUS, each targeting a measured failure: (i)~class-by-source balanced sampling (each class equal, each source equal within a class), since Bangladesh Eye supplies two thirds of training glaucoma; (ii)~out-of-source stacking, $z=a\,\mathcal{R}(\bar z_{\mathrm{heads}})+c\,\mathcal{R}(z_{\mathrm{text}})+b$ with $a,c\in\mathbb{R}$, $b\in\mathbb{R}^3$ fitted by class-balanced NLL on predictions of the bag head that left out each development image's source (falling back to Eq.~1 when a class has no out-of-source rows); (iii)~(ii) with $a$ and $c$ linear in the spread of the bag heads; (iv)~a bag of heads on the normalised image embedding initialised at the zero-shot classifier (recovered by least squares from the stored zero-shot logits, $R^2=1.00$) with a relative L2 pull $\lambda\in\{0.1,1,10\}$, as in CLAP; (v)~(ii) on the heads of (iv); (vi)~(ii) on the heads of (i). Gate: leave-one-source-out on the published development sources, three seeds, bAcc at least LOTUS $-0.005$ and NLL at most LOTUS. Passing arms were evaluated on the 50 rotations (seed 0) and entered a nested selection with LOTUS.
 
