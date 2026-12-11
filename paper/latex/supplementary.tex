@@ -1061,6 +1061,22 @@ Objective & bAcc & Eq-src & Rec.~G & ECE & Risk & LAC & FS & bAcc & Eq-src & $\D
 Fig.~3b of the paper groups rotations by their number of development glaucoma sources, so its groups also differ in their test sources. In every rotation with at least three such sources (42 of 50), we removed the glaucoma images of one of them from training and validation in turn and retrained LOTUS (seed $k$; \texttt{experiments/review3.py drop}); the test side does not change.
 \reading{With the test side fixed, removing one benchmark glaucoma source lowered test recall G by 0.041 on average (lower in 120 of 158 removals) and bAcc by 0.010. GRAPE mattered most ($-0.115$; $-0.096$ even when FIVES, from the same hospital, was not in test), followed by Bangladesh Eye ($-0.046$) and AFIO ($-0.035$); the others changed recall G by 0.012--0.021. The trend of Fig.~3b is therefore not only a change of test sources. Adding LAG and ORIGA, about 5,000 glaucoma-assessed images, changed recall G by $+0.003$. Benchmark glaucoma sources help where external cohorts do not, which suggests that support from sources resembling the test sources matters more than glaucoma images as such; differences in framing and label standard are possible reasons, not tested here.}
 
+\subsection{RETFound with its published fine-tuning recipe}
+The fine-tuned RETFound models of the paper used our common recipe (Sect.~\ref{s:models}). We re-ran both on the published split with the recipe of the RETFound release, fixed before any run (\texttt{docs/protocol\_retfound\_llrd.md}): layer-wise learning-rate decay 0.65, base learning rate $5\times10^{-3}$ (batch 16), weight decay 0.05, drop path 0.2, label smoothing 0.1, RandAugment and random erasing, 50 epochs with 10 warm-up epochs and a cosine schedule. The source--class balanced sampler, checkpoint choice by validation bAcc and the common evaluator were kept (three seeds; \texttt{experiments/retfound\_llrd.py}, summary \texttt{experiments/retfound\_llrd\_summary.py}).
+\begin{table}[htbp]
+\caption{RETFound on the published split: common recipe (five losses, three seeds each) against the published recipe with layer-wise learning-rate decay (three seeds). Means over runs; ECE and NLL after temperature scaling. Best loss: the loss with the highest mean validation bAcc.}\label{tab:rfllrd}\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{5}{c}{Test} & & & \multicolumn{2}{c}{Ch\'ak\d{s}u}\\
+\cmidrule(lr){4-8}\cmidrule(lr){11-12}
+Setting & $n$ & Val & bAcc & Eq-src & Rec.~N & Rec.~D & Rec.~G & ECE & NLL & bAcc & Rec.~G\\
+\midrule
+\G{s13_retfound.tex}
+\end{tabular}}
+\end{table}
+\reading{The published recipe helped both models: test bAcc rose from 0.531 to 0.600 for RETFound-MAE and from 0.584 to 0.619 for RETFound-DINOv2, and validation bAcc from 0.88 to 0.90--0.91. The gain came from recall N; recall G did not improve (0.28 and 0.23), calibration stayed poor (ECE 0.21--0.24), and Ch\'ak\d{s}u recall G stayed below 0.04. Both remain far below LOTUS (0.830; nested 0.815) and the frozen MedSigLIP probes, so the weak RETFound results in the paper are not explained by the fine-tuning recipe.}
+
 \section{Reproducibility}\label{s:repro}
 \sloppy
 Code, saved result tables and this document are archived at \url{https://doi.org/10.5281/zenodo.23911966} (GitHub: \url{https://github.com/dangaura-tech/fundusshift}). The README maps each result to its script and table file. LOTUS and its ablation over the rotations and regions are produced by \texttt{experiments/revision\_runs.py} (saved in \texttt{results/revision}); its published-split evaluation and paired tests by \texttt{experiments/lotus\_eval.py}, its rotation operating targets by \texttt{experiments/lotus\_rotation.py}, the external cohorts by \texttt{experiments/external.py}, and its per-source and disease-level tables by \texttt{experiments/review\_tables.py} (saved in \texttt{results/lotus}). The evaluation protocol, including the selection rules written before each later attempt, is \texttt{docs/protocol.md}. The benchmark (images under their source licences, split table, leakage groups and duplicate lists) is public at \url{https://huggingface.co/datasets/le-dang1haha/FundusShift}; its \texttt{metadata/splits\_final.csv} is the exact split used here.

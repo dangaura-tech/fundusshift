@@ -151,6 +151,7 @@ cd paper/latex && latexmk -pdf main.tex supplementary.tex
 | Acquisition and framing shortcut audit, published split without FIVES (Suppl. S13) | `experiments/framing_audit.py` | `results/framing/` |
 | External glaucoma cohorts ORIGA, Drishti-GS1, LAG (Sec. 6.6; protocol `docs/protocol_external_glaucoma.md`) | `experiments/external_glaucoma.py` | `results/external_glaucoma/` |
 | More glaucoma sources in development (LAG, ORIGA); DG objectives on frozen MedSigLIP; one glaucoma source removed with the test side fixed (Suppl. S13) | `experiments/review3.py aug|dg|drop`, `experiments/institution_summary.py review3` | `results/review3/` |
+| RETFound with its published fine-tuning recipe (layer-wise learning-rate decay; protocol `docs/protocol_retfound_llrd.md`; Suppl. S13) | `experiments/retfound_llrd.py` (GPU), `experiments/retfound_llrd_summary.py` | `results/retfound_llrd/` |
 | G1020 label checks (permutation null, label agreement, pseudo-patient grouping; Suppl. S10) | `experiments/g1020_check.py` | `results/external/g1020_check.json` |
 | Per-source, disease-level and scope tables, risk-coverage curves (Suppl. S4, S5) | `experiments/review_tables.py` | `results/lotus/review/` |
 | Development ablation and design search (Suppl. S8) | `experiments/strata_gate*.py`, `experiments/rptoken.py` | `results/strata/` |
