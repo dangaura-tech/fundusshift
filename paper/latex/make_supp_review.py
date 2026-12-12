@@ -87,9 +87,10 @@ s = pd.concat([pd.read_csv(x) for x in glob.glob("results/sourcewise/sources_w*.
 NM = {"afio_composite": "AFIO", "bangladesh_eye": "Bangladesh Eye", "ddr": "DDR", "deepdrid": "DeepDRiD", "fives": "FIVES", "grape": "GRAPE", "hrf": "HRF",
       "hygd": "HYGD", "idrid": "IDRiD", "jichi": "Jichi", "palm": "PALM", "papila": "PAPILA", "paraguay_dr": "Paraguay", "sustech_sysu": "SUSTech-SYSU"}
 a = s.groupby("source").agg(n=("split", "size"), **{c: (c, "mean") for c in ["bacc", "ece_raw", "ece_ts", "ece_oracle", "brier_ts", "cov80", "risk80", "lac90"]})
+iq = s.groupby("source").bacc.quantile([.25, .75]).unstack()
 txt = ""
 for k, row in a.sort_values("bacc").iterrows():
-    txt += " & ".join([NM[k], str(int(row.n))] + [fx(row[c]) for c in a.columns[1:]]) + "\\\\\n"
+    txt += " & ".join([NM[k], str(int(row.n)), fx(row.bacc), fx(iq.loc[k, .25]) + "--" + fx(iq.loc[k, .75])] + [fx(row[c]) for c in a.columns[2:]]) + "\\\\\n"
 (OUT / "s11_src.tex").write_text(txt + "\\bottomrule\n")
 v = pd.concat([pd.read_csv(x) for x in glob.glob("results/sourcewise/variants_w*.csv")])
 pv = v.pivot_table(index="split", columns="variant", values="test_bacc")

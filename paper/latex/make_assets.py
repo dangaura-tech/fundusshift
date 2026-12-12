@@ -69,7 +69,7 @@ write("tab_data.tex", txt)
 cols = ["bacc", "eq_bacc", "auroc", "recall_0", "recall_1", "recall_2"]
 def line(name, q):
     return " & ".join([name] + [f3(row(q, "test", "none", c)) for c in cols] + [f3(row(q, "test", "none", "ece")), f3(row(q, "test", "ts", "ece")), f3(row(q, "test", "ts", "nll")), f3(row(q, "chaksu", "none", "bacc"))]) + " \\\\\n"
-txt = line("\\textbf{LOTUS (ours)}", L) + "\\midrule\n"
+txt = line("\\textbf{LOTUS}", L) + "\\midrule\n"
 order = []
 for r in reps.itertuples():
     q = v[(v.setting == r.setting) & (v.model == r.model) & (v.config == r.config) & ~v.setting.str.endswith("+ens")]
@@ -338,7 +338,7 @@ CITE = {"16-shot-probe": "", "linear-probe": "", "zero-shot": "", "erm": "", "gr
 ENC = {"medsiglip": "medgemma", "dinov2_lora": "dinov2", "convnext_t": "convnext", "swin_t": "swin", "siglip2_l16": "siglip2", "dinov2_b14": "dinov2", "siglip_b16": "siglip", "biomedclip": "biomedclip"}
 def cols2(q):
     return " & ".join([f3(row(q, "validation", "none", "bacc")), f3(row(q, "test", "none", "bacc")), f3(row(q, "test", "none", "eq_bacc")), f3(row(q, "test", "none", "auroc")), f3(row(q, "test", "none", "recall_0")), f3(row(q, "test", "none", "recall_1")), f3(row(q, "test", "none", "recall_2")), f3(row(q, "test", "none", "ece")), f3(row(q, "test", "ts", "ece")), f3(row(q, "test", "ts", "nll")), f3(row(q, "chaksu", "none", "bacc")), f3(row(q, "chaksu", "none", "recall_2"))])
-txt = "\\textbf{LOTUS (ours)} & " + cols2(L) + " \\\\\n" + "+ projection (initial design) & " + cols2(L0) + " \\\\\n\\midrule\n"
+txt = "\\textbf{LOTUS} & " + cols2(L) + " \\\\\n" + "+ projection (initial design) & " + cols2(L0) + " \\\\\n\\midrule\n"
 info = {(r.setting): r for r in reps.itertuples()}
 for r in sorted(reps.itertuples(), key=lambda r: -row(v[(v.setting == r.setting) & (v.model == r.model) & (v.config == r.config)], "test", "none", "bacc")):
     q = v[(v.setting == r.setting) & (v.model == r.model) & (v.config == r.config) & ~v.setting.str.endswith("+ens")]
@@ -351,13 +351,18 @@ txt += "\\midrule\n16-shot probe, FLAIR~\\cite{flair}$^\\dagger$ & " + cols2(q) 
 write("tab_main.tex", txt)
 print(txt[:600])
 # Compact data table
+DR_ONLY = {"ddr", "deepdrid", "idrid", "jichi", "sustech_sysu", "paraguay_dr"}
+PATIENTS = {"deepdrid": "500", "grape": "133", "jichi": "2,726", "afio_composite": "65", "hygd": "186", "papila": "210", "chaksu": "30$^\\ddagger$"}   # distinct released identifiers
 txt = ""
 for i, (s, n, reg) in enumerate(rows):
     if i in (7, 14):
         txt += "\\midrule\n"
     role = "Dev" if i < 7 else ("Test" if i < 14 else "OOD")
     key = {"bangladesh_eye": "bangladesh", "ddr": "ddr", "deepdrid": "deepdrid", "grape": "grape", "idrid": "idrid", "jichi": "jichi", "sustech_sysu": "sustech", "afio_composite": "afio", "fives": "fives", "hrf": "hrf", "hygd": "hygd", "palm": "palm", "papila": "papila", "paraguay_dr": "paraguay", "chaksu": "chaksu"}[s]
-    txt += f"{role} & {NAMES[s]}~\\cite{{{key}}} & {reg} & " + " & ".join(f"{x:,}" if x else "--" for x in n) + f" & {sum(n):,} \\\\\n"
+    txt += f"{role} & {NAMES[s]}~\\cite{{{key}}} & {reg} & " + " & ".join((f"{x:,}" if x else "--") + ("$^\\dagger$" if j == 0 and s in DR_ONLY else "") for j, x in enumerate(n)) + f" & {sum(n):,} & {PATIENTS.get(s, 'n/r')} \\\\\n"
+    if i in (6, 13):   # class totals per side
+        tot = [sum(r[1][j] for r in (rows[:7] if i == 6 else rows[7:14])) for j in range(3)]
+        txt += f"\\multicolumn{{3}}{{@{{}}l}}{{\\emph{{{'Development' if i == 6 else 'Test'}, total}}}} & " + " & ".join(f"{x:,}" for x in tot) + f" & {sum(tot):,} & \\\\\n"
 write("tab_data.tex", txt)
 print("[ok3]")
 

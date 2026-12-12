@@ -159,3 +159,39 @@ for x0, x1, lab in [(-.5, 4.5, "bAcc"), (4.5, 6.5, "recall"), (6.5, 7.5, "OOD")]
 ax.spines[:].set_visible(False)
 fig.savefig(FIG / "heatmap.pdf", bbox_inches="tight")
 print("heatmap rows", list(hv.row))
+
+# ---------------- Fig. 2: rotations, accuracy apart from operating targets; bars are interquartile ranges over the 50 rotations ----------------
+_rd = lambda g: pd.concat([pd.read_csv(f) for f in glob.glob(g)])
+_rot = pd.read_csv("results/supplement/rotation.csv"); _rot = _rot[_rot.split > 0]
+_o = _rd("results/revision/rotation/w*.csv"); _o = _o[(_o.split > 0) & (_o.seed == 0)].set_index(["split", "arm"])
+_n = _rd("results/extra/nested/w*.csv")
+_ch = _n.groupby(["split", "arm"]).bacc.mean().reset_index().sort_values("bacc").groupby("split").tail(1).set_index("split").arm.sort_index()
+_b = _rd("results/review_baselines/rotation_w*.csv"); _d = _rd("results/review3/dg_w*.csv")
+_p = lambda m, k: _rot[(_rot.model == m) & (_rot.kind == k)]
+SER = [("LOTUS", pd.read_csv("results/lotus/rotation_lotus.csv")),
+       ("LOTUS, nested selection", pd.DataFrame([_o.loc[(k, a)] for k, a in _ch.items()])),
+       ("MedSigLIP LP + text", _b[(_b.variant == "lp_text") & (_b.split > 0)]),
+       ("MedSigLIP Group DRO", _d[(_d.method == "groupdro") & (_d.split > 0)]),
+       ("MedSigLIP LP", _p("medsiglip", "full_class")), ("MedSigLIP 16-shot", _p("medsiglip", "16_shot")), ("DINOv2 LP", _p("dinov2_b14", "full_class"))]
+assert all(len(q) == 50 for _, q in SER)
+SHOW = {"LOTUS": ("#111111", "o"), "LOTUS, nested selection": ("#2A9D8F", "s"), "MedSigLIP LP + text": ("#E08A1E", "^"), "MedSigLIP LP": ("#2F6DB5", "D")}
+fig, axs = plt.subplots(1, 4, figsize=(4.9, 1.6), gridspec_kw=dict(width_ratios=[1.25, 1, 1, 1]))
+ax = axs[0]
+for i, (n, q) in enumerate(SER):
+    ax.scatter(q.test_bacc, i + np.random.default_rng(i).uniform(-.18, .18, 50), s=4, color="#111111" if i == 0 else "#7D8FA3", alpha=.6, linewidths=0)
+    ax.plot([q.test_bacc.mean()] * 2, [i - .34, i + .34], color="#C8455A", lw=1.3)
+ax.set_yticks(range(len(SER)), [n for n, _ in SER], fontsize=6.3); ax.invert_yaxis()
+ax.set_xlabel("Test bAcc, 50 rotations"); ax.grid(axis="x", lw=.3, color=GRID); ax.set_title("(a) Accuracy", fontsize=6.8)
+for ax, (a, b, ttl, tgt) in zip(axs[1:], [("risk_internal", "risk_test", "(b) Risk", None), ("cov_internal", "cov_test", "(c) Coverage", .8), ("lac_internal", "lac_test", "(d) LAC coverage", .9)]):
+    for j, (n, (c, m)) in enumerate(SHOW.items()):
+        q = dict(SER)[n]; x = np.array([0, 1]) + (j - 1.5) * .09
+        mu = np.array([q[a].mean(), q[b].mean()])
+        ax.plot(x, mu, marker=m, ms=2.8, lw=.9, color=c, label=n)
+        ax.vlines(x, [q[a].quantile(.25), q[b].quantile(.25)], [q[a].quantile(.75), q[b].quantile(.75)], color=c, lw=.8, alpha=.65)
+    if tgt:
+        ax.axhline(tgt, ls="--", lw=.5, color="#888888")
+    ax.set_xticks([0, 1], ["Int.", "Test"]); ax.set_xlim(-.35, 1.35); ax.set_title(ttl, fontsize=6.8); ax.grid(axis="y", lw=.3, color=GRID)
+fig.tight_layout(w_pad=.5, rect=(0, 0, 1, .9))
+h_, l_ = axs[1].get_legend_handles_labels()
+fig.legend(h_, l_, frameon=False, fontsize=6.3, loc="upper right", ncol=4, bbox_to_anchor=(.99, 1.04), handlelength=1.2, columnspacing=.7)
+fig.savefig(FIG / "rotation.pdf", bbox_inches="tight")
