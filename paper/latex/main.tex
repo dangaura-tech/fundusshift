@@ -17,9 +17,9 @@
 
 \title{FundusShift: A Benchmark for Accuracy and Calibration of Fundus Classifiers under Source Shift}
 \titlerunning{The FundusShift Benchmark}
-\author{Dang Truong Minh Le}
+\author{Dang Truong Minh Le\inst{1,2}}
 \authorrunning{D. T. M. Le}
-\institute{Mohamed bin Zayed University of Artificial Intelligence, Abu Dhabi, United Arab Emirates\\ \email{dang.le@mbzuai.ac.ae}}
+\institute{VNU-HCM High School for the Gifted, Ho Chi Minh City, Vietnam\\ \email{dang.le@mbzuai.ac.ae} \and Vietnam National University, Ho Chi Minh City, Vietnam}
 \maketitle
 
 \begin{abstract}
@@ -105,7 +105,7 @@ Setting & Encoders and options & Configs & Runs & Selection\\
 
 \textbf{Finding 2 (per-source error): pooled scores hide the weakest sources.} On the published split, no model is uniformly good (Fig.~\ref{fig:val}b): the same probe scored 0.93 on Paraguay, 0.49 on PAPILA and 0.35 on Ch\'ak\d{s}u. Over the rotations, the mean bAcc of LOTUS on a held-out source ran from 0.563 on AFIO (IQR 0.504--0.619) to 0.932 on SUSTech-SYSU (0.924--0.949), and its worst source in a rotation had a median bAcc of 0.616 (IQR 0.556--0.622) against 0.794 for the pooled score (\sups{11}).
 
-\textbf{Finding 3 (operating targets): thresholds and conformal sets miss their targets.} These results concern decision rules, not accuracy. Over 50 rotations and eight probe configurations (400 runs; Fig.~\ref{fig:rot}b--d; \sups{6}), risk at the threshold for 80\% coverage exceeded its internal estimate in 89\%, and coverage of 90\% least-ambiguous (LAC) conformal sets~\cite{lac} fell below its internal estimate in 85\%. For the MedSigLIP linear probe, mean risk rose from 0.042 to 0.134 (test IQR 0.098--0.142) and LAC coverage fell from 0.901 to 0.769 (0.730--0.832). On held-back halves of Cal-B the targets hold, so the problem is the new sources (\sups{5}).
+\textbf{Finding 3 (operating targets): thresholds and conformal sets miss their targets.} These results concern decision rules, not accuracy. Over 50 rotations and eight probe configurations (400 runs; Fig.~\ref{fig:rot}b--d; \sups{6}), risk at the threshold for 80\% coverage exceeded its internal estimate in 89\%, and coverage of 90\% least-ambiguous (LAC) conformal sets~\cite{lac} fell below its internal estimate in 85\%. For the MedSigLIP linear probe, mean risk rose from 0.042 to 0.134 (test IQR 0.098--0.142) and LAC coverage fell from 0.901 to 0.769 (0.730--0.832). On held-back halves of Cal-B the targets hold (\sups{5}).
 
 \textbf{Finding 4: Glaucoma is the weakest class.} Pairwise AUROC was 0.90--0.95 for N--D and D--G but only 0.64--0.75 for N--G (\sups{6}). The problem lies in the shift more than in the images themselves (Fig.~\ref{fig:glauc}a). On the same test images, a logistic regression on frozen features reached a much higher bAcc when trained within the target source than when trained on development data (Ch\'ak\d{s}u 0.718 against 0.352; \sups{6}). More glaucoma sites within the benchmark help (Fig.~\ref{fig:glauc}b): recall G of the linear probe rose from 0.468 with two glaucoma sources on the development side to 0.674 with four (LOTUS: 0.614 to 0.723). Those groups also differ in their test sources, so one development glaucoma source was also removed at a time with the test side fixed: recall G fell by 0.041 on average (in 76\% of 158 removals; GRAPE: 0.115). Adding the large external cohorts LAG and ORIGA, in contrast, raised bAcc by only 0.008 and left recall G unchanged (\sups{13}). What helps thus seems to be support from sources like the test sources, not glaucoma images as such.
 
@@ -196,7 +196,7 @@ Method & bAcc & Eq-src & Rec.~G & ECE & Risk & LAC & $\Delta$bAcc & Higher & $\D
 \end{tabular}}
 \end{table}
 
-LOTUS was retrained on each of the 50 partitions (Table~\ref{tab:rot}, Fig.~\ref{fig:rot}a). Seeds changed bAcc by 0.004 and partitions by 0.039. On 50 further rotations with FIVES and GRAPE kept on one side, LOTUS reached 0.785 (probe 0.736, probe with text 0.768) with the same ECE gap (0.034 against 0.074). Under a \emph{full-scope} protocol that scores only normals assessed for both diseases, LOTUS also led (bAcc 0.751 against 0.738 and 0.675; \sups{13}). Chosen without held-out data, the nested model was level with the probe fused with the same text but better calibrated. Resampling the fourteen sources, the 95\% interval of the equal-source gain is $-0.003$ to $0.072$ against the probe and $-0.008$ to $0.008$ against the probe with text; for LOTUS itself it is $0.007$ to $0.079$ against the probe (\sups{12}).
+LOTUS was retrained on each of the 50 partitions (Table~\ref{tab:rot}, Fig.~\ref{fig:rot}a). Seeds changed bAcc by 0.004 and partitions by 0.039. On 50 further rotations with FIVES and GRAPE kept on one side, LOTUS reached 0.785 (probe 0.736, probe with text 0.768) with the same ECE gap (0.034 against 0.074). Chosen without held-out data, the nested model was level with the probe fused with the same text but better calibrated. Resampling the fourteen sources, the 95\% interval of the equal-source gain is $-0.003$ to $0.072$ against the probe and $-0.008$ to $0.008$ against the probe with text; for LOTUS itself it is $0.007$ to $0.079$ against the probe (\sups{12}).
 
 \subsection{What Carries the Gain}\label{sec:abl}
 \begin{table}[tb]
@@ -232,7 +232,7 @@ Setting, encoder & Val & bAcc & Eq-src & AUROC & N & D & G & ECE & \shortstack{E
 \end{tabular}}
 \end{table}
 
-On the published split (Table~\ref{tab:main}), the selection-free estimate is the initial design chosen by nested selection: pooled bAcc 0.815, equal-source bAcc 0.723. The test-informed LOTUS reached 0.830 and 0.748, above every representative in equal-source bAcc (nearest: the MedSigLIP 16-shot probe, difference 0.082, 95\% CI 0.067--0.097, Holm-adjusted $p<0.01$; \sups{9}). Group DRO on frozen MedSigLIP features, added after the benchmark was fixed, came close in pooled bAcc (0.820, Eq-src 0.738) but not on Ch\'ak\d{s}u or in calibration. The advantage comes from balance (recalls 0.832, 0.905, 0.755 for N, D, G): the 16-shot probe trades N (0.555) for G, and fine-tuned and DG models miss G (0.40--0.60). LOTUS led the 16-shot probe on seven of eight test sets, the seven test sources and Ch\'ak\d{s}u (Fig.~\ref{fig:val}b); on HRF its G recall is zero on 15 glaucoma images. The ranking holds without the single-class sources (\sups{4}). On Ch\'ak\d{s}u, which no design or selection step used, LOTUS had the highest bAcc of the representatives (0.695), with recall 0.829 for N and 0.561 for G.
+On the published split (Table~\ref{tab:main}), the selection-free estimate is the initial design chosen by nested selection: pooled bAcc 0.815, equal-source bAcc 0.723. The test-informed LOTUS reached 0.830 and 0.748, above every representative in equal-source bAcc (nearest: the MedSigLIP 16-shot probe, difference 0.082, 95\% CI 0.067--0.097, Holm-adjusted $p<0.01$; \sups{9}). Group DRO on frozen MedSigLIP features, added after the benchmark was fixed, came close in pooled bAcc (0.820, Eq-src 0.738) but not on Ch\'ak\d{s}u or in calibration. The advantage comes from balance (recalls 0.832, 0.905, 0.755 for N, D, G): the 16-shot probe trades N (0.555) for G, and fine-tuned and DG models miss G (0.40--0.60). LOTUS led the 16-shot probe on seven of eight test sets (Fig.~\ref{fig:val}b); on HRF its G recall is zero on 15 glaucoma images. The ranking holds without the single-class sources (\sups{4}). On Ch\'ak\d{s}u, which no design or selection step used, LOTUS had the highest bAcc of the representatives (0.695), with recall 0.829 for N and 0.561 for G.
 
 \subsection{Calibration and Selective Prediction}\label{sec:rel}
 
