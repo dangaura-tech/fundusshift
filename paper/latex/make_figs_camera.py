@@ -136,7 +136,12 @@ hv = pd.concat([hv[hv.row == "LOTUS"], hv[hv.row != "LOTUS"].sort_values("mean",
 M = hv[keys + ["mean"]].to_numpy(float)
 cmap = LinearSegmentedColormap.from_list("fs", ["#F7F3EE", "#C9DCEB", "#5B93C4", "#173F70"])
 fig, ax = plt.subplots(figsize=(2.6, 1.9))
-ax.imshow(M, cmap=cmap, vmin=.2, vmax=.95, aspect="auto")
+from matplotlib.colors import Normalize
+_nm = Normalize(.2, .95)
+for i in range(M.shape[0]):           # one vector rectangle per cell (no raster image)
+    for j in range(M.shape[1]):
+        ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, facecolor=cmap(_nm(M[i, j])), edgecolor="none"))
+ax.set_xlim(-.5, M.shape[1] - .5); ax.set_ylim(M.shape[0] - .5, -.5)
 for i in range(M.shape[0]):
     best = M[:, :].max(0)
     for j in range(M.shape[1]):
